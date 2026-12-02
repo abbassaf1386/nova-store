@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}علاقه‌مندی‌ها | NOVA{% endblock %} {% block content %}
+<div class="container page-shell">
+  <div class="page-heading">
+    <span>حساب کاربری</span>
+    <h1>
+      علاقه‌مندی‌ها
+    </h1>
+    <p>
+      محصولاتی که برای خرید بعدی نگه داشته‌ای اینجا هستند.
+    </p>
+  </div>
+  {% if wishlist_items %}
+    <div class="product-grid wishlist-grid">
+      {% for item in wishlist_items %}
+        <article class="product-card">
+          <div class="product-media">
+            <span class="badge">ذخیره‌شده</span><a href="{% url 'website:product' pid=item.product.id %}" class="product-image-link"><img src="{{ item.product.display_image_url }}" alt="{{ item.product.name }}" loading="lazy"></a>
+          </div>
+          <div class="product-info">
+            <div class="product-category">
+              {{ item.product.brand|default:"NOVA" }}
+            </div>
+            <h3>
+              <a href="{% url 'website:product' pid=item.product.id %}">{{ item.product.name }}</a>
+            </h3>
+            <div class="product-bottom">
+              <div class="price">
+                <b>{{ item.product.price|fa_intcomma }}</b><span>تومان</span>
+              </div>
+              <form class="wishlist-form" method="post" action="{% url 'website:toggle_wishlist' product_id=item.product.id %}">
+                {% csrf_token %}<button class="wishlist-remove" type="submit"><i class="fa-regular fa-trash-can"></i> حذف</button>
+              </form>
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-cart">
+      <i class="fa-regular fa-heart"></i>
+      <h2>
+        لیست علاقه‌مندی‌ها خالی است
+      </h2>
+      <p>
+        روی قلب محصولات بزن تا بعداً راحت‌تر پیدایشان کنی.
+      </p>
+      <a class="btn btn-primary" href="{% url 'index' %}#products">مشاهده محصولات</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

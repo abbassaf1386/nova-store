@@ -1,0 +1,5 @@
+{% if nav_categories %}
+  <nav class="nv-catstrip" aria-label="دسته‌بندی‌ها">
+    <a class="chip{% if not category_obj and not selected_category %} on{% endif %}" href="{% url 'website:products' %}"><i class="fa-solid fa-grip"></i> همه</a>{% for cat in nav_categories %}<a class="chip{% if category_obj and category_obj.name == cat.name %} on{% endif %}" href="{% url 'website:category' cat_name=cat.name %}"><i class="fa-solid {{ cat.icon }}"></i> {{ cat.name }}</a>{% endfor %}
+  </nav>
+{% endif %}

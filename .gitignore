@@ -1,0 +1,21 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+*.bak
+/staticfiles/
+/backups/
+.coverage
+.idea/
+.vscode/
+deploy/certs/*
+!deploy/certs/.gitkeep
+*.pem
+*.key
+
+# Uploaded files stay out of git; only the bundled demo catalogue images are tracked.
+/media/*
+!/media/images/
+/media/images/*
+!/media/images/catalogue/

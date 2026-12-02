@@ -1,0 +1,149 @@
+{% extends 'dashboard/ops_base.html' %}
+{% block top_actions %} <a class="ops-btn green" href="{% url 'website:ops_export_orders' %}?{{ querystring }}&fmt=xlsx"><i class="fa-solid fa-file-excel"></i> خروجی اکسل</a> <a class="ops-btn red" href="{% url 'website:ops_export_orders' %}?{{ querystring }}&fmt=pdf"><i class="fa-solid fa-file-pdf"></i> خروجی PDF</a> <a class="ops-btn light" href="{% url 'website:ops_export_orders' %}?{{ querystring }}&fmt=csv"><i class="fa-solid fa-file-csv"></i> CSV</a> {% endblock %} {% block ops_content %}
+<section class="ops-card" style="margin-bottom:16px">
+  <h2>
+    جستجو و فیلتر
+  </h2>
+  <p class="sub">
+    شماره سفارش، نام و نام خانوادگی، نام کاربری، تلفن یا کد رهگیری؛ خروجی‌ها دقیقاً همین فیلترها را اعمال می‌کنند.
+  </p>
+  <form class="ops-filters" method="get">
+    <div class="ops-field">
+      <label for="f-q">جستجو</label><input id="f-q" name="q" value="{{ filter_q }}" placeholder="مثلاً ۱۰۲ یا ۰۹۱۲…">
+    </div>
+    <div class="ops-field">
+      <label for="f-status">وضعیت سفارش</label><select id="f-status" name="status">
+      <option value="">
+      همه
+    </option>
+    {% for value,label in status_choices %}
+      <option value="{{ value }}" {% if filter_status == value %}selected{% endif %}>
+      {{ label }}
+    </option>
+    {% endfor %}</select>
+  </div>
+  <div class="ops-field">
+    <label for="f-pay">پرداخت</label><select id="f-pay" name="payment">
+    <option value="">
+    همه
+  </option>
+  {% for value,label in payment_choices %}
+    <option value="{{ value }}" {% if filter_payment == value %}selected{% endif %}>
+    {{ label }}
+  </option>
+  {% endfor %}</select>
+</div>
+<div class="ops-field">
+  <label for="f-from">از تاریخ</label><input id="f-from" type="date" name="from" value="{{ filter_from }}">
+</div>
+<div class="ops-field">
+  <label for="f-to">تا تاریخ</label><input id="f-to" type="date" name="to" value="{{ filter_to }}">
+</div>
+<button class="ops-btn" type="submit"><i class="fa-solid fa-filter"></i> اعمال</button>
+</form>
+</section>
+<section class="ops-card">
+  <div class="ops-section-title">
+    <div>
+      <h2>
+        مدیریت سفارش‌ها
+      </h2>
+      <p class="sub" style="margin:0">
+        وضعیت و کد رهگیری را مستقیم از همین جدول تغییر دهید.
+      </p>
+    </div>
+    <span class="pill info">{{ orders_page.paginator.count|fa_intcomma }} نتیجه</span>
+  </div>
+  <div class="ops-table-wrap">
+    <table class="ops-table">
+      <thead>
+        <tr>
+          <th>
+            شماره
+          </th>
+          <th>
+            مشتری
+          </th>
+          <th>
+            اقلام / رنگ / سایز
+          </th>
+          <th>
+            مبلغ نهایی
+          </th>
+          <th>
+            وضعیت
+          </th>
+          <th>
+            پرداخت
+          </th>
+          <th>
+            تاریخ
+          </th>
+          <th>
+            به‌روزرسانی
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for order in orders_page.object_list %}
+          <tr>
+            <td>
+              #{{ order.id|fa_digits }}
+            </td>
+            <td>
+              {{ order.customer_name|default:order.user.username|default:'مهمان' }}
+              <br>
+              <small>{{ order.phone_number|default:'—'|fa_digits }}</small>
+            </td>
+            <td>
+              {% for item in order.items.all %}
+                <div>
+                  {{ item.product_name }} × {{ item.quantity|fa_digits }}{% if item.color %} · {{ item.color }}{% endif %}{% if item.size %} · سایز {{ item.size|fa_digits }}{% endif %}
+                </div>
+                {% empty %}—{% endfor %}
+              </td>
+              <td>
+                {{ order.total_amount|floatformat:0|fa_intcomma }} تومان
+              </td>
+              <td>
+                <span class="pill {% if order.status == 'cancelled' %}bad{% elif order.status == 'delivered' %}ok{% else %}warn{% endif %}">{{ order.get_status_display }}</span>
+              </td>
+              <td>
+                <span class="pill {% if order.payment_status == 'paid' %}ok{% else %}warn{% endif %}">{{ order.get_payment_status_display }}</span>
+              </td>
+              <td>
+                {{ order.ordered_at|jalali|default:'—' }}
+              </td>
+              <td>
+                <form class="ops-order-form ops-inline" method="post" action="{% url 'website:ops_update_order' order.id %}">
+                  {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"> <select name="status" aria-label="وضعیت سفارش {{ order.id }}">{% for value,label in status_choices %}
+                  <option value="{{ value }}" {% if order.status == value %}selected{% endif %}>
+                  {{ label }}
+                </option>
+                {% endfor %}</select> <select name="payment_status" aria-label="وضعیت پرداخت {{ order.id }}">{% for value,label in payment_choices %}
+                <option value="{{ value }}" {% if order.payment_status == value %}selected{% endif %}>
+                {{ label }}
+              </option>
+              {% endfor %}</select> <input name="tracking_code" value="{{ order.tracking_code }}" placeholder="کد رهگیری پستی"><button class="ops-btn small" type="submit">ذخیره</button>
+            </form>
+          </td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td colspan="8">
+            <div class="ops-empty">
+              <i class="fa-solid fa-magnifying-glass"></i>سفارشی با این فیلترها پیدا نشد.
+            </div>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if orders_page.paginator.num_pages > 1 %}
+  <nav class="ops-pager" aria-label="صفحه‌بندی">
+    {% if orders_page.has_previous %}<a href="?{{ querystring }}&page={{ orders_page.previous_page_number }}">قبلی</a>{% endif %}<span>صفحه {{ orders_page.number|fa_digits }} از {{ orders_page.paginator.num_pages|fa_digits }}</span>{% if orders_page.has_next %}<a href="?{{ querystring }}&page={{ orders_page.next_page_number }}">بعدی</a>{% endif %}
+  </nav>
+{% endif %}
+</section>
+{% endblock %}

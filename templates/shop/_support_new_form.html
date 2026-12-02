@@ -1,0 +1,40 @@
+{% comment %}New support request (creates a ticket). Styled as the chat composer.{% endcomment %}
+<form method="post" action="{% url 'website:contact' %}" class="sp-form" data-sp-form data-min="10" data-draft="new" novalidate>
+  {% csrf_token %}
+  {% if form.errors %}
+    <div class="sp-errors" role="alert">
+      {% for field in form %}{% for error in field.errors %}<p><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i> {{ error }}</p>{% endfor %}{% endfor %}
+      {% for error in form.non_field_errors %}<p><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i> {{ error }}</p>{% endfor %}
+    </div>
+  {% endif %}
+
+  {% if user.is_authenticated %}
+    <input type="hidden" name="{{ form.name.html_name }}" value="{{ form.name.value|default_if_none:'' }}">
+  {% else %}
+    <label class="sp-name" for="{{ form.name.id_for_label }}"><span>نام شما</span>{{ form.name }}</label>
+  {% endif %}
+
+  <fieldset class="sp-topics">
+    <legend>موضوع پیام</legend>
+    {% for value, label in form.topic.field.choices %}
+      <label class="sp-chip"><input type="radio" name="{{ form.topic.html_name }}" value="{{ value }}"{% if form.topic.value|default:'order' == value %} checked{% endif %}><span>{{ label }}</span></label>
+    {% endfor %}
+  </fieldset>
+
+  <details class="sp-more"{% if form.phone.errors or form.email.errors or form.order_number.errors %} open{% endif %}>
+    <summary><i class="fa-solid fa-sliders" aria-hidden="true"></i> اطلاعات تکمیلی (اختیاری)</summary>
+    <div class="sp-more-grid">
+      <label><span>شماره تماس</span>{{ form.phone }}</label>
+      <label><span>ایمیل</span>{{ form.email }}</label>
+      <label><span>شماره سفارش</span>{{ form.order_number }}</label>
+    </div>
+  </details>
+
+  <div class="sp-bar">
+    <div class="sp-tools"><button type="button" class="sp-tool" data-emoji aria-label="افزودن شکلک" aria-haspopup="true" aria-expanded="false"><i class="fa-regular fa-face-smile" aria-hidden="true"></i></button></div>
+    <textarea class="sp-input" id="{{ form.message.id_for_label }}" name="{{ form.message.html_name }}" rows="1" maxlength="2000" placeholder="پیام خود را اینجا بنویسید..." aria-label="متن پیام" autocomplete="off">{{ form.message.value|default_if_none:'' }}</textarea>
+    <button type="submit" class="sp-send"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i><span>ارسال</span></button>
+  </div>
+  <div class="hp-wrap" aria-hidden="true"><label for="{{ form.website.id_for_label }}">وب‌سایت</label>{{ form.website }}</div>
+  <p class="sp-hint"><i class="fa-solid fa-lock" aria-hidden="true"></i> با ارسال پیام، درخواست شما با کد پیگیری ثبت می‌شود. برای ارسال، Enter و برای خط جدید، Shift+Enter را بزنید.</p>
+</form>

@@ -1,0 +1,133 @@
+{% extends 'dashboard/ops_base.html' %}
+{% block top_actions %}<span class="ops-live"><i></i> صندوق پیام‌ها</span>{% endblock %} {% block ops_content %}
+<div class="ops-support-layout">
+  <section class="ops-card ops-inbox">
+    <div class="ops-support-stats">
+      <span>جدید: {{ support_counts.new|default:0 }}</span><span>پاسخ‌داده‌شده: {{ support_counts.answered|default:0 }}</span><span>بسته: {{ support_counts.closed|default:0 }}</span>
+    </div>
+    <form method="get" class="ops-filter ops-inbox-filter">
+      <input name="q" value="{{ filter_q }}" placeholder="جست‌وجوی نام، کد پیگیری، سفارش یا متن پیام"><select name="status">
+      <option value="">
+      همه وضعیت‌ها
+    </option>
+    {% for value,label in support_status_choices %}
+      <option value="{{ value }}" {% if filter_status == value %}selected{% endif %}>
+      {{ label }}
+    </option>
+    {% endfor %}</select><select name="priority">
+    <option value="">
+    همه اولویت‌ها
+  </option>
+  {% for value,label in support_priority_choices %}
+    <option value="{{ value }}" {% if filter_priority == value %}selected{% endif %}>
+    {{ label }}
+  </option>
+  {% endfor %}</select><select name="assigned">
+  <option value="">
+  همه مسئول‌ها
+</option>
+<option value="mine" {% if filter_assigned == 'mine' %}selected{% endif %}>
+مربوط به من
+</option>
+<option value="none" {% if filter_assigned == 'none' %}selected{% endif %}>
+بدون مسئول
+</option>
+</select><button class="ops-btn" type="submit">جست‌وجو</button>
+</form>
+<div class="ops-inbox-list">
+  {% for item in messages_page %}<a class="ops-inbox-item {% if selected.id == item.id %}active{% endif %}" href="?conversation={{ item.id }}{% if filter_q %}&q={{ filter_q|urlencode }}{% endif %}"><span class="ops-inbox-avatar">{{ item.name|first }}</span><span class="ops-inbox-copy"><b>{{ item.name }}</b><small>{{ item.get_topic_display }} · {{ item.created_at|jalali }}</small><span>{{ item.message|truncatechars:75 }}</span></span><span class="ops-ticket-meta"><em class="ops-state {{ item.status }}">{{ item.get_status_display }}</em><small class="ops-priority priority-{{ item.priority }}">اولویت: {{ item.get_priority_display }}</small><small>{{ item.reference }}</small></span></a>{% empty %}
+  <div class="ops-empty">
+    پیامی برای نمایش وجود ندارد.
+  </div>
+{% endfor %}
+</div>
+{% if messages_page.has_other_pages %}
+  <nav class="ops-pagination" aria-label="صفحه‌بندی درخواست‌ها">
+    {% if messages_page.has_previous %}<a href="?page={{ messages_page.previous_page_number }}&q={{ filter_q|urlencode }}&status={{ filter_status|urlencode }}&priority={{ filter_priority|urlencode }}&assigned={{ filter_assigned|urlencode }}">قبلی</a>{% endif %} <span>صفحه {{ messages_page.number }} از {{ messages_page.paginator.num_pages }}</span> {% if messages_page.has_next %}<a href="?page={{ messages_page.next_page_number }}&q={{ filter_q|urlencode }}&status={{ filter_status|urlencode }}&priority={{ filter_priority|urlencode }}&assigned={{ filter_assigned|urlencode }}">بعدی</a>{% endif %}
+  </nav>
+{% endif %}
+</section>
+<section class="ops-card ops-chat-workspace">
+  {% if selected %}
+    <header class="ops-chat-header">
+      <div>
+        <span class="ops-inbox-avatar big">{{ selected.name|first }}</span>
+        <div>
+          <h2>
+            {{ selected.name }}
+          </h2>
+          <p>
+            کد پیگیری: {{ selected.reference }} · {{ selected.phone|default:selected.email|default:'اطلاعات تماس ثبت نشده' }} · {{ selected.get_topic_display }}
+          </p>
+        </div>
+      </div>
+      <span class="ops-ticket-meta"><span class="ops-state {{ selected.status }}">{{ selected.get_status_display }}</span><small class="ops-priority priority-{{ selected.priority }}">اولویت: {{ selected.get_priority_display }}</small></span>
+    </header>
+    <div class="ops-chat-thread">
+      <div class="ops-chat-date">
+        {{ selected.created_at|jalali }}
+      </div>
+      <article class="ops-chat-message customer">
+        <b>{{ selected.name }} <small>مشتری</small></b>
+        <p>
+          {{ selected.message|linebreaksbr }}
+        </p>
+        <time>{{ selected.created_at|date:'H:i' }}</time>
+      </article>
+      {% for reply in selected.replies.all %}
+        <article class="ops-chat-message {% if reply.sender_role == 'support' %}agent{% else %}customer{% endif %}">
+          <b>{% if reply.sender_role == 'support' %}پشتیبانی NOVA{% else %}{{ selected.name }}{% endif %}</b>
+          <p>
+            {{ reply.body|linebreaksbr }}
+          </p>
+          <time>{{ reply.created_at|date:'Y/m/d H:i' }}</time>
+        </article>
+      {% endfor %}
+    </div>
+    <form method="post" class="ops-chat-reply">
+      {% csrf_token %} <label for="reply">پاسخ قابل مشاهده برای مشتری</label>
+      <textarea id="reply" name="reply" rows="4" maxlength="4000" placeholder="پاسخ دقیق و محترمانه برای مشتری بنویسید..."></textarea>
+      <label for="admin-note">یادداشت داخلی (فقط مدیران می‌بینند)</label>
+      <textarea id="admin-note" name="admin_note" rows="2" maxlength="4000" placeholder="یادداشت داخلی برای همکاران؛ برای مشتری نمایش داده نمی‌شود."></textarea>
+      <div class="ops-chat-reply-actions">
+        <label>وضعیت <select name="status">{% for value,label in support_status_choices %}
+        <option value="{{ value }}" {% if selected.status == value %}selected{% endif %}>
+        {{ label }}
+      </option>
+      {% endfor %}</select></label> <label>مسئول <select name="assignee">
+      <option value="">
+      بدون مسئول
+    </option>
+    {% for person in support_staff %}
+      <option value="{{ person.pk }}" {% if selected.assigned_to_id == person.pk %}selected{% endif %}>
+      {{ person.get_username }}
+    </option>
+    {% endfor %}</select></label> <label>اولویت <select name="priority">{% for value,label in support_priority_choices %}
+    <option value="{{ value }}" {% if selected.priority == value %}selected{% endif %}>
+    {{ label }}
+  </option>
+  {% endfor %}</select></label> <button class="ops-btn" type="submit"><i class="fa-solid fa-floppy-disk"></i> ذخیره تغییرات</button>
+</div>
+{% if selected.notes.all %}<details class="ops-internal-history"><summary>یادداشت‌های داخلی ({{ selected.notes.all|length }})</summary>{% for note in selected.notes.all %}
+<p>
+  <b>{{ note.author.get_username|default:'—' }}</b> · <time>{{ note.created_at|date:'Y/m/d H:i' }}</time>
+  <br>
+  {{ note.body|linebreaksbr }}
+</p>
+{% endfor %}</details>{% endif %} {% if selected.events.all %}<details class="ops-internal-history"><summary>تاریخچهٔ تغییرات</summary>{% for event in selected.events.all %}
+<p>
+  <time>{{ event.created_at|date:'Y/m/d H:i' }}</time> · {{ event.actor.get_username|default:'مشتری/سیستم' }} · {{ event.get_kind_display }}{% if event.new_value %}: {{ event.old_value|default:'—' }} ← {{ event.new_value }}{% endif %}
+</p>
+{% endfor %}</details>{% endif %}
+</form>
+{% else %}
+  <div class="ops-empty">
+    <i class="fa-regular fa-comments"></i><b>یک گفت‌وگو را انتخاب کنید</b>
+    <p>
+      پیام‌های مشتریان از این بخش پاسخ داده می‌شوند.
+    </p>
+  </div>
+{% endif %}
+</section>
+</div>
+{% endblock %}

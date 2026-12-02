@@ -1,0 +1,50 @@
+{% load static %}<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>{{ ops_title }} | مرکز عملیات NOVA</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="{% static 'css/app.css' %}">
+<link rel="stylesheet" href="{% static 'css/nova-theme.css' %}">
+</head>
+<body class="ops">
+<div class="ops-shell">
+  <aside class="ops-side" id="ops-side">
+    <a class="ops-brand" href="{% url 'website:ops_dashboard' %}"><b>NOVA<i>.</i></b><small>مرکز عملیات فروشگاه</small></a>
+    <nav class="ops-nav" aria-label="بخش‌های مرکز عملیات">
+      <a href="{% url 'website:ops_dashboard' %}" class="{% if ops_section == 'overview' %}active{% endif %}"><i class="fa-solid fa-chart-pie"></i> نمای کلی</a>
+      <a href="{% url 'website:ops_orders' %}" class="{% if ops_section == 'orders' %}active{% endif %}"><i class="fa-solid fa-receipt"></i> سفارش‌ها{% if badge_orders %}<span class="ops-badge">{{ badge_orders|fa_digits }}</span>{% endif %}</a>
+      <a href="{% url 'website:ops_inventory' %}" class="{% if ops_section == 'inventory' %}active{% endif %}"><i class="fa-solid fa-boxes-stacked"></i> موجودی انبار{% if badge_inventory %}<span class="ops-badge">{{ badge_inventory|fa_digits }}</span>{% endif %}</a>
+      <a href="{% url 'website:ops_notifications' %}" class="{% if ops_section == 'notifications' %}active{% endif %}"><i class="fa-solid fa-bell"></i> پنل اعلان‌ها{% if badge_notifications %}<span class="ops-badge">{{ badge_notifications|fa_digits }}</span>{% endif %}</a>
+      <a href="{% url 'website:ops_support' %}" class="{% if ops_section == 'support' %}active{% endif %}"><i class="fa-solid fa-headset"></i> گفت‌وگوی مشتریان{% if badge_support %}<span class="ops-badge">{{ badge_support|fa_digits }}</span>{% endif %}</a>
+      <a href="{% url 'website:ops_products' %}" class="{% if ops_section == 'products' %}active{% endif %}"><i class="fa-solid fa-shoe-prints"></i> محصولات</a>
+      <a href="{% url 'website:ops_management' %}?section=reviews" class="{% if ops_section == 'management' %}active{% endif %}"><i class="fa-regular fa-comments"></i> نظرات مشتریان</a>
+      <a href="{% url 'website:ops_management' %}?section=returns"><i class="fa-solid fa-rotate-left"></i> مرجوعی‌ها</a>
+      <a href="{% url 'website:ops_management' %}?section=expenses"><i class="fa-solid fa-wallet"></i> هزینه‌ها</a>
+      <a href="{% url 'website:ops_management' %}?section=shipping"><i class="fa-solid fa-truck-fast"></i> تعرفه ارسال</a>
+      <a href="{% url 'website:ops_management' %}?section=customers"><i class="fa-solid fa-users"></i> مشتریان</a>
+    </nav>
+    <div class="ops-side-foot">
+      <a href="{% url 'index' %}"><i class="fa-solid fa-store"></i> مشاهده فروشگاه</a>
+    </div>
+  </aside>
+  <main class="ops-main">
+    <div class="ops-top">
+      <div style="display:flex;gap:12px;align-items:center">
+        <button class="ops-menu-btn" type="button" id="ops-menu" aria-label="منو"><i class="fa-solid fa-bars"></i></button>
+        <div><h1>{{ ops_title }}</h1><p>آخرین به‌روزرسانی: {{ generated_at|jalali }}</p></div>
+      </div>
+      <div class="ops-top-actions">{% block top_actions %}{% endblock %}</div>
+    </div>
+    {% if messages %}<div class="ops-flash">{% for message in messages %}<div class="{{ message.tags }}" role="status">{{ message }}</div>{% endfor %}</div>{% endif %}
+    {% if badge_refunds %}<div class="ops-flash"><div class="error" role="alert"><i class="fa-solid fa-triangle-exclamation"></i> {{ badge_refunds|fa_digits }} پرداخت موفق برای سفارشی ثبت شده که دیگر قابل پرداخت نبود و نیاز به بازگشت وجه دارد. <a href="{% url 'website:ops_orders' %}?refund=1">مشاهدهٔ سفارش‌ها</a></div></div>{% endif %}
+    {% block ops_content %}{% endblock %}
+  </main>
+</div>
+<script>
+document.getElementById('ops-menu')?.addEventListener('click',function(){document.getElementById('ops-side').classList.toggle('open')});
+</script>
+</body>
+</html>

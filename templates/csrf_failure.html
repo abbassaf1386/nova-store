@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block robots %}noindex, nofollow{% endblock %}
+{% block title %}درخواست رد شد | NOVA{% endblock %}
+{% block content %}
+<div class="container page-shell">
+  <section class="checkout-card">
+    <div class="checkout-card-head">
+      <h1><i class="fa-solid fa-shield-halved"></i> درخواست تأیید نشد</h1>
+      <p>صفحه‌ای که ارسال کردید منقضی شده یا مرورگر شما کوکی‌ها را مسدود کرده است. صفحه را تازه کنید و دوباره تلاش کنید.</p>
+    </div>
+    <a class="btn btn-primary" href="{{ request.META.HTTP_REFERER|default:'/' }}">بازگشت</a>
+  </section>
+</div>
+{% endblock %}

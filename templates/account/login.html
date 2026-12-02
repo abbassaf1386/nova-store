@@ -1,0 +1,15 @@
+{% extends 'account/auth_base.html' %}
+{% block title %}ورود{% endblock %}
+{% block heading %}ورود به NOVA{% endblock %}
+{% block subheading %}با ایمیل، نام کاربری یا شماره تلفن و رمز عبور وارد شو.{% endblock %}
+{% block content %}
+<form method="post" data-auth-form>
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ next }}">
+  {% include 'account/_form_errors.html' %}
+  {% for field in form %}{% include 'account/_field.html' with field=field %}{% endfor %}
+  <div class="auth-row"><a class="auth-link" href="{% url 'account:password_reset' %}">رمز عبورت را فراموش کرده‌ای؟</a></div>
+  <button class="auth-submit" type="submit"><span class="label">ورود به حساب</span> <i class="fa-solid fa-arrow-left"></i></button>
+</form>
+{% endblock %}
+{% block footer %}<div class="auth-divider"><span>حساب نداری؟</span></div><a class="auth-outline" href="{% url 'account:signup' %}">ساخت حساب جدید</a>{% endblock %}

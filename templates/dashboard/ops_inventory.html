@@ -1,0 +1,297 @@
+{% extends 'dashboard/ops_base.html' %}
+{% block ops_content %}
+  <div class="ops-grid c4">
+    <article class="ops-card ops-kpi">
+      <span class="ico tone-red"><i class="fa-solid fa-ban"></i></span>
+      <div>
+        <span>محصول کاملاً ناموجود</span><strong>{{ out_products|length|fa_intcomma }}</strong><small>همه رنگ و سایزها صفر</small>
+      </div>
+    </article>
+    <article class="ops-card ops-kpi">
+      <span class="ico tone-amber"><i class="fa-solid fa-box-open"></i></span>
+      <div>
+        <span>ترکیب رنگ/سایز ناموجود</span><strong>{{ out_variants_page.paginator.count|fa_intcomma }}</strong><small>از {{ total_variants|fa_intcomma }} ترکیب فعال</small>
+      </div>
+    </article>
+    <article class="ops-card ops-kpi">
+      <span class="ico tone-violet"><i class="fa-solid fa-battery-quarter"></i></span>
+      <div>
+        <span>رو به اتمام (≤ {{ low_limit|fa_digits }})</span><strong>{{ low_variants|length|fa_intcomma }}</strong><small>نیازمند تأمین مجدد</small>
+      </div>
+    </article>
+    <article class="ops-card ops-kpi">
+      <span class="ico tone-green"><i class="fa-solid fa-circle-check"></i></span>
+      <div>
+        <span>ترکیب‌های موجود</span><strong>{{ in_stock_variants|fa_intcomma }}</strong><small>قابل خرید برای مشتری</small>
+      </div>
+    </article>
+  </div>
+  <section class="ops-card" style="margin-bottom:16px">
+    <form class="ops-filters" style="grid-template-columns:1fr auto" method="get">
+      <div class="ops-field">
+        <label for="inv-q">جستجو در انبار</label><input id="inv-q" name="q" value="{{ filter_q }}" placeholder="نام محصول، کد کالا، رنگ یا سایز">
+      </div>
+      <button class="ops-btn" type="submit"><i class="fa-solid fa-magnifying-glass"></i> جستجو</button>
+    </form>
+  </section>
+  <section class="ops-card" style="margin-bottom:16px">
+    <div class="ops-section-title">
+      <div>
+        <h2>
+          محصولات کاملاً ناموجود
+        </h2>
+        <p class="sub" style="margin:0">
+          مشتری این کفش‌ها را نمی‌تواند بخرد؛ با ثبت موجودی، منتظران خودکار مطلع می‌شوند.
+        </p>
+      </div>
+    </div>
+    <div class="ops-table-wrap">
+      <table class="ops-table">
+        <thead>
+          <tr>
+            <th>
+              محصول
+            </th>
+            <th>
+              برند
+            </th>
+            <th>
+              کد کالا
+            </th>
+            <th>
+              تعداد تنوع
+            </th>
+            <th>
+              اقدام
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in out_products %}
+            <tr>
+              <td>
+                <b>{{ p.name }}</b>
+              </td>
+              <td>
+                {{ p.brand|default:'—' }}
+              </td>
+              <td>
+                {{ p.sku|default:'—' }}
+              </td>
+              <td>
+                {{ p.active_variant_count|fa_digits }}
+              </td>
+              <td>
+                <a class="ops-btn light small" href="{% url 'website:ops_product_edit' p.id %}"><i class="fa-solid fa-pen"></i> مدیریت تنوع‌ها</a>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="5">
+                <div class="ops-empty">
+                  <i class="fa-solid fa-circle-check"></i>همه محصولات حداقل یک ترکیب موجود دارند.
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <section class="ops-card" style="margin-bottom:16px">
+    <div class="ops-section-title">
+      <div>
+        <h2>
+          رنگ و سایزهای ناموجود
+        </h2>
+        <p class="sub" style="margin:0">
+          موجودی جدید را همین‌جا وارد کنید. ستون «منتظر» تعداد مشتریانی است که «اطلاع بده» زده‌اند.
+        </p>
+      </div>
+      <span class="pill bad">{{ out_variants_page.paginator.count|fa_intcomma }} مورد</span>
+    </div>
+    <div class="ops-table-wrap">
+      <table class="ops-table">
+        <thead>
+          <tr>
+            <th>
+              محصول
+            </th>
+            <th>
+              رنگ
+            </th>
+            <th>
+              سایز
+            </th>
+            <th>
+              کد تنوع
+            </th>
+            <th>
+              منتظر
+            </th>
+            <th>
+              ثبت موجودی
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for v in out_variants_page.object_list %}
+            <tr>
+              <td>
+                {{ v.product.name }}
+              </td>
+              <td>
+                {{ v.color }}
+              </td>
+              <td>
+                {{ v.size|fa_digits }}
+              </td>
+              <td>
+                <small>{{ v.sku|default:'—' }}</small>
+              </td>
+              <td>
+                {% if v.waiting %}<span class="pill info"><i class="fa-solid fa-bell"></i> {{ v.waiting|fa_digits }} نفر</span>{% else %}<small>—</small>{% endif %}
+              </td>
+              <td>
+                <form class="ops-inline" method="post" action="{% url 'website:ops_update_stock' v.id %}">
+                  {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="number" name="stock" min="0" max="100000" value="0" aria-label="موجودی جدید"><button class="ops-btn small green" type="submit">ثبت</button>
+                </form>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="6">
+                <div class="ops-empty">
+                  <i class="fa-solid fa-circle-check"></i>ترکیب ناموجودی پیدا نشد.
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if out_variants_page.paginator.num_pages > 1 %}
+      <nav class="ops-pager">
+        {% if out_variants_page.has_previous %}<a href="?{{ querystring }}&page={{ out_variants_page.previous_page_number }}">قبلی</a>{% endif %}<span>صفحه {{ out_variants_page.number|fa_digits }} از {{ out_variants_page.paginator.num_pages|fa_digits }}</span>{% if out_variants_page.has_next %}<a href="?{{ querystring }}&page={{ out_variants_page.next_page_number }}">بعدی</a>{% endif %}
+      </nav>
+    {% endif %}
+  </section>
+  <section class="ops-card" style="margin-bottom:16px">
+    <div class="ops-section-title">
+      <div>
+        <h2>
+          رو به اتمام
+        </h2>
+        <p class="sub" style="margin:0">
+          موجودی {{ low_limit|fa_digits }} عدد یا کمتر
+        </p>
+      </div>
+    </div>
+    <div class="ops-table-wrap">
+      <table class="ops-table">
+        <thead>
+          <tr>
+            <th>
+              محصول
+            </th>
+            <th>
+              رنگ
+            </th>
+            <th>
+              سایز
+            </th>
+            <th>
+              موجودی
+            </th>
+            <th>
+              ویرایش موجودی
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for v in low_variants %}
+            <tr>
+              <td>
+                {{ v.product.name }}
+              </td>
+              <td>
+                {{ v.color }}
+              </td>
+              <td>
+                {{ v.size|fa_digits }}
+              </td>
+              <td>
+                <span class="pill warn">{{ v.stock|fa_digits }} عدد</span>
+              </td>
+              <td>
+                <form class="ops-inline" method="post" action="{% url 'website:ops_update_stock' v.id %}">
+                  {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="number" name="stock" min="0" max="100000" value="{{ v.stock }}" aria-label="موجودی جدید"><button class="ops-btn small" type="submit">ثبت</button>
+                </form>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="5">
+                <div class="ops-empty">
+                  <i class="fa-solid fa-circle-check"></i>موردی رو به اتمام نیست.
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <section class="ops-card">
+    <div class="ops-section-title">
+      <div>
+        <h2>
+          محصولات بدون تنوع (قابل خرید نیست)
+        </h2>
+        <p class="sub" style="margin:0">
+          برای فروش باید رنگ و سایز با موجودی ثبت شود.
+        </p>
+      </div>
+    </div>
+    <div class="ops-table-wrap">
+      <table class="ops-table">
+        <thead>
+          <tr>
+            <th>
+              محصول
+            </th>
+            <th>
+              برند
+            </th>
+            <th>
+              اقدام
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in needs_variants %}
+            <tr>
+              <td>
+                {{ p.name }}
+              </td>
+              <td>
+                {{ p.brand|default:'—' }}
+              </td>
+              <td>
+                <a class="ops-btn light small" href="{% url 'website:ops_product_edit' p.id %}">تکمیل تنوع‌ها</a>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="3">
+                <div class="ops-empty">
+                  <i class="fa-solid fa-circle-check"></i>همه محصولات فعال تنوع دارند.
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% endblock %}

@@ -1,0 +1,182 @@
+{% extends 'dashboard/ops_base.html' %}
+{% block top_actions %}
+  <form method="post" action="{% url 'website:ops_dispatch_restock' %}">
+    {% csrf_token %}<button class="ops-btn green" type="submit"{% if not ready_total %} disabled style="opacity:.55;cursor:not-allowed"{% endif %}><i class="fa-solid fa-paper-plane"></i> ارسال اعلان به آماده‌ها ({{ ready_total|fa_digits }})</button>
+  </form>
+  {% endblock %} {% block ops_content %}
+  <div class="ops-grid c4">
+    <article class="ops-card ops-kpi">
+      <span class="ico tone-blue"><i class="fa-solid fa-hourglass-half"></i></span>
+      <div>
+        <span>مشتریان منتظر</span><strong>{{ waiting_total|fa_intcomma }}</strong><small>درخواست «اطلاع بده» فعال</small>
+      </div>
+    </article>
+    <article class="ops-card ops-kpi">
+      <span class="ico tone-amber"><i class="fa-solid fa-box-open"></i></span>
+      <div>
+        <span>تنوع‌های مورد درخواست</span><strong>{{ groups|length|fa_intcomma }}</strong><small>رنگ/سایزهای ناموجود</small>
+      </div>
+    </article>
+    <article class="ops-card ops-kpi">
+      <span class="ico tone-green"><i class="fa-solid fa-bell"></i></span>
+      <div>
+        <span>اعلان ارسال‌شده (۷ روز)</span><strong>{{ sent_week|fa_intcomma }}</strong><small>در پنل خود مشتریان نوشته شده</small>
+      </div>
+    </article>
+    <article class="ops-card ops-kpi">
+      <span class="ico tone-violet"><i class="fa-regular fa-eye-slash"></i></span>
+      <div>
+        <span>هنوز خوانده نشده</span><strong>{{ unread_total|fa_intcomma }}</strong><small>اعلان‌های موجود شدن</small>
+      </div>
+    </article>
+  </div>
+  <section class="ops-card" style="margin-bottom:16px">
+    <div class="ops-section-title">
+      <div>
+        <h2>
+          درخواست‌های اطلاع‌رسانی موجودی
+        </h2>
+        <p class="sub" style="margin:0">
+          هر مشتری که «اطلاع بده» را زده اینجا دیده می‌شود. به‌محض ثبت موجودی (از انبار، ویرایش محصول یا لغو سفارش) پیام «اضافه شد» خودکار در پنل او نوشته می‌شود.
+        </p>
+      </div>
+    </div>
+    <div class="ops-table-wrap">
+      <table class="ops-table">
+        <thead>
+          <tr>
+            <th>
+              محصول
+            </th>
+            <th>
+              رنگ / سایز
+            </th>
+            <th>
+              موجودی فعلی
+            </th>
+            <th>
+              تعداد منتظر
+            </th>
+            <th>
+              مشتریان
+            </th>
+            <th>
+              قدیمی‌ترین درخواست
+            </th>
+            <th>
+              وضعیت
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for g in groups %}
+            <tr>
+              <td>
+                <b>{{ g.product.name }}</b>
+              </td>
+              <td>
+                {{ g.variant.color }} / {{ g.variant.size|fa_digits }}
+              </td>
+              <td>
+                {% if g.variant.stock %}<span class="pill ok">{{ g.variant.stock|fa_digits }} عدد</span>{% else %}<span class="pill bad">ناموجود</span>{% endif %}
+              </td>
+              <td>
+                <b>{{ g.count|fa_digits }}</b>
+              </td>
+              <td>
+                <div class="ops-people">
+                  {% for name in g.user_names %}<span>{{ name }}</span>{% endfor %}{% if g.more %}<span>+{{ g.more|fa_digits }} نفر دیگر</span>{% endif %}
+                </div>
+              </td>
+              <td>
+                {{ g.oldest|jalali }}
+              </td>
+              <td>
+                {% if g.ready %}<span class="pill warn">آماده ارسال</span>{% else %}<a class="ops-btn light small" href="{% url 'website:ops_inventory' %}?q={{ g.product.sku|urlencode }}">ثبت موجودی</a>{% endif %}
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="7">
+                <div class="ops-empty">
+                  <i class="fa-regular fa-bell"></i>درخواست فعالی وجود ندارد.
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <section class="ops-card">
+    <div class="ops-section-title">
+      <div>
+        <h2>
+          اعلان‌های ارسال‌شده «موجود شد»
+        </h2>
+        <p class="sub" style="margin:0">
+          این پیام‌ها در بخش اعلان‌های هر مشتری نمایش داده می‌شود.
+        </p>
+      </div>
+    </div>
+    <div class="ops-table-wrap">
+      <table class="ops-table">
+        <thead>
+          <tr>
+            <th>
+              زمان
+            </th>
+            <th>
+              مشتری
+            </th>
+            <th>
+              کالا
+            </th>
+            <th>
+              متن پیام
+            </th>
+            <th>
+              وضعیت
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for n in sent_page.object_list %}
+            <tr>
+              <td>
+                {{ n.created_at|jalali }}
+              </td>
+              <td>
+                {{ n.user.get_full_name|default:n.user.username }}
+              </td>
+              <td>
+                {% if n.variant %}{{ n.variant.product.name }}
+                <br>
+                <small>{{ n.variant.color }} / {{ n.variant.size|fa_digits }}</small>{% else %}—{% endif %}
+              </td>
+              <td>
+                <small>{{ n.body|truncatechars:90 }}</small>
+              </td>
+              <td>
+                {% if n.is_read %}<span class="pill ok">خوانده شد</span>{% else %}<span class="pill warn">خوانده نشده</span>{% endif %}
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="5">
+                <div class="ops-empty">
+                  <i class="fa-regular fa-paper-plane"></i>هنوز اعلانی ارسال نشده است.
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if sent_page.paginator.num_pages > 1 %}
+      <nav class="ops-pager">
+        {% if sent_page.has_previous %}<a href="?page={{ sent_page.previous_page_number }}">قبلی</a>{% endif %}<span>صفحه {{ sent_page.number|fa_digits }} از {{ sent_page.paginator.num_pages|fa_digits }}</span>{% if sent_page.has_next %}<a href="?page={{ sent_page.next_page_number }}">بعدی</a>{% endif %}
+      </nav>
+    {% endif %}
+  </section>
+{% endblock %}

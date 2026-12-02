@@ -1,0 +1,407 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}{{ product.name }} | NOVA{% endblock %} {% block meta_description %}{{ product.descriptions|striptags|truncatechars:155 }}{% endblock %} {% block og_title %}{{ product.name }} | NOVA{% endblock %} {% block content %} {% if product.sku|slice:":10" != "NOVA-DEMO-" %}
+<script type="application/ld+json">{{ product_json_ld }}</script>
+{% endif %}
+<div class="container product-page">
+  <div class="breadcrumbs">
+    <a href="{% url 'index' %}">خانه</a><i class="fa-solid fa-chevron-left"></i><span>{{ product.name }}</span>
+  </div>
+  <section class="product-detail mega-product">
+    <div class="detail-gallery">
+      <div class="gallery-main">
+        <span class="badge">مشخصات و تنوع کالا</span>{% if product.display_image_url %}<img id="main-product-image" class="nova-real-product-photo" src="{{ product.display_image_url }}" alt="{{ product.name }}">{% else %}
+        <div class="product-image-placeholder">
+          تصویر این محصول هنوز ثبت نشده است
+        </div>
+      {% endif %}
+    </div>
+    {% with gallery=product.gallery_images.all %}
+      {% if gallery|length > 1 %}
+        <div class="gallery-thumbnails" aria-label="تصاویر دیگر محصول">
+          {% for photo in gallery %}
+            {% if photo.display_url %}<button type="button" class="gallery-thumb{% if forloop.first %} active{% endif %}" data-image="{{ photo.display_url }}" data-color="{{ photo.color }}" aria-label="نمای {{ forloop.counter }} از {{ product.name }}">
+              <img src="{{ photo.display_url }}" alt="{{ photo.alt_text|default:product.name }}" loading="lazy">
+            </button>{% endif %}
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+  </div>
+  <div class="detail-info">
+    <div class="product-category">
+      NOVA • {{ product.category.all|first }}{% if product.brand %} • {{ product.brand }}{% endif %}
+    </div>
+    <h1>
+      {{ product.name }}
+    </h1>
+    <div class="detail-rating">
+      <strong>{{ average_rating|default:'0' }}</strong> {% if review_total %}<span class="stars">★</span>{% else %}<span class="rating-empty">بدون امتیاز</span>{% endif %} <a href="#reviews">{{ review_total }} نظر تأییدشده</a>
+    </div>
+    <div class="seller-line">
+      <i class="fa-solid fa-circle-info"></i> فروشگاه: <b>NOVA Store</b><span>•</span> <b>اطلاعات محصول و تنوع‌ها</b><span>•</span> <span>کد {{ product.sku|default:"درج نشده" }}</span>
+    </div>
+    <p class="detail-desc">
+      {{ product.descriptions }}
+    </p>
+    {% if variants %}
+      <div class="variant-box">
+        <div class="variant-title">
+          <b>رنگ:</b> <span id="selected-color">انتخاب کنید</span>
+        </div>
+        <div class="color-options">
+          {% for color in colors %} <button type="button" class="color-option" data-color="{{ color }}">{{ color }}</button> {% endfor %}
+        </div>
+        <div class="variant-title size-title">
+          <b>سایز:</b> <span id="selected-size">انتخاب کنید</span>
+        </div>
+        <div class="size-options">
+          {% for size in sizes %} <button type="button" class="size-option" data-size="{{ size }}">{{ size }}</button> {% endfor %}
+        </div>
+        <div class="stock-message" id="stock-message">
+          برای مشاهده موجودی، رنگ و سایز را انتخاب کنید.
+        </div>
+        {% if user.is_authenticated %}
+          <div class="restock-options">
+            <b>درخواست اطلاع از موجودی ترکیب‌های ناموجود:</b>{% for v in variants %}{% if v.stock == 0 %}
+            <form method="post" action="{% url 'website:request_restock' variant_id=v.id %}" style="display:inline-block;margin:4px">
+              {% csrf_token %}<button class="btn btn-light" type="submit">{{ v.color }} / سایز {{ v.size }} — اطلاع بده</button>
+            </form>
+            {% endif %}{% endfor %}
+          </div>
+        {% else %}
+          <p>
+            <a href="{% url 'account:login' %}?next={{ request.path|urlencode }}">برای درخواست اطلاع‌رسانی ورود کنید.</a>
+          </p>
+        {% endif %}
+      </div>
+    {% else %}
+      <div class="variant-box variant-missing" role="status">
+        <b>انتخاب سایز و رنگ در دسترس نیست</b>
+        <p>
+          تنوع‌های این محصول هنوز در فروشگاه ثبت نشده‌اند؛ تا ثبت موجودی واقعی، امکان خرید غیرفعال است.
+        </p>
+      </div>
+    {% endif %}
+    <div class="detail-price-row">
+      <div>
+        <span class="price-label">{% if product.sku|slice:":10" == "NOVA-DEMO-" %}قیمت نمایشی{% else %}قیمت{% endif %}</span>
+        <div class="detail-price">
+          <b id="detail-price">{{ product.price|fa_intcomma }}</b><span>تومان</span>
+        </div>
+      </div>
+      <div class="quantity-box">
+        <button type="button" id="qty-minus">−</button><input id="qty" type="number" value="1" min="1" max="99" inputmode="numeric" aria-label="تعداد محصول"><button type="button" id="qty-plus">+</button>
+      </div>
+    </div>
+    <div class="detail-actions">
+      <a id="buy-button" class="btn btn-primary buy-btn disabled-link" href="#"><i class="fa-solid fa-cart-shopping"></i> انتخاب گزینه‌ها</a>
+      <form class="wishlist-form" method="post" action="{% url 'website:toggle_wishlist' product_id=product.id %}">
+        {% csrf_token %}<button class="btn btn-light wishlist-button {% if product.is_in_wishlist %}is-wished{% endif %}" type="submit"><i class="fa-{% if product.is_in_wishlist %}solid{% else %}regular{% endif %} fa-heart"></i> <span>{% if product.is_in_wishlist %}در علاقه‌مندی‌ها{% else %}علاقه‌مندی{% endif %}</span></button>
+      </form>
+      <form method="post" action="{% url 'website:compare_toggle' pid=product.id %}">
+        {% csrf_token %}<input type="hidden" name="next" value="{% url 'website:compare' %}"><button class="btn btn-light" type="submit"><i class="fa-solid fa-scale-balanced"></i> مقایسه کالا</button>
+      </form>
+    </div>
+    {% if product.sku|slice:":10" == "NOVA-DEMO-" %}
+      <div class="support-config-note" role="note">
+        این محصول فقط برای پیش‌نمایش فروشگاه است؛ تصویر اینترنتی صرفاً مرجع بصری است و تصویر، قیمت و مشخصات همان کالای قابل‌فروش باید جداگانه تأیید شود.
+      </div>
+    {% endif %}
+    <div class="detail-points">
+      <div>
+        <i class="fa-solid fa-truck-fast"></i><span><b>هزینه ارسال مشخص</b><small>بر اساس شهر مقصد محاسبه می‌شود</small></span>
+      </div>
+      <div>
+        <i class="fa-solid fa-clipboard-check"></i><span><b>اطلاعات شفاف</b><small>مشخصات و تنوع قابل بررسی</small></span>
+      </div>
+      <div>
+        <i class="fa-solid fa-rotate-left"></i><span><b>سیاست بازگشت</b><small>شرایط را پیش از خرید بخوانید</small></span>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="spec-card">
+  <div class="section-head">
+    <div>
+      <span class="section-kicker">جزئیات محصول</span>
+      <h2>
+        مشخصات <b>کالا</b>
+      </h2>
+    </div>
+  </div>
+  <div class="spec-grid">
+    <div>
+      <span>نام محصول</span><b>{{ product.name }}</b>
+    </div>
+    <div>
+      <span>برند</span><b>{{ product.brand|default:"ثبت نشده" }}</b>
+    </div>
+    <div>
+      <span>دسته‌بندی</span><b>{{ product.category.all|first }}</b>
+    </div>
+    <div>
+      <span>وضعیت</span><b>{% if stock_available %}موجود در فروشگاه{% else %}ناموجود{% endif %}</b>
+    </div>
+    <div>
+      <span>تنوع</span><b>{% if variants %}رنگ و سایز{% else %}تک‌مدل{% endif %}</b>
+    </div>
+    <div>
+      <span>گارانتی</span><b>{{ product.warranty|default:"ثبت نشده" }}</b>
+    </div>
+    {% if product.shoe_type %}
+      <div>
+        <span>نوع کفش</span><b>{{ product.shoe_type }}</b>
+      </div>
+      {% endif %} {% if product.gender %}
+      <div>
+        <span>مناسب برای</span><b>{{ product.get_gender_display }}</b>
+      </div>
+      {% endif %} {% if product.material %}
+      <div>
+        <span>جنس رویه</span><b>{{ product.material }}</b>
+      </div>
+      {% endif %} {% if product.sole_material %}
+      <div>
+        <span>جنس زیره</span><b>{{ product.sole_material }}</b>
+      </div>
+      {% endif %} {% if product.closure_type %}
+      <div>
+        <span>نوع بسته‌شدن</span><b>{{ product.closure_type }}</b>
+      </div>
+      {% endif %} {% if product.fit_type %}
+      <div>
+        <span>قالب کفش</span><b>{{ product.fit_type }}</b>
+      </div>
+      {% endif %} {% if product.occasion %}
+      <div>
+        <span>مناسبت استفاده</span><b>{{ product.occasion }}</b>
+      </div>
+      {% endif %} {% if product.care_instructions %}
+      <div>
+        <span>روش نگهداری</span><b>{{ product.care_instructions }}</b>
+      </div>
+      {% endif %} {% if product.specifications %}{% for key,value in product.specifications.items %}
+      <div>
+        <span>{{ key }}</span><b>{{ value }}</b>
+      </div>
+      {% endfor %}{% endif %}
+    </div>
+  </section>
+  {% if related_groups %}
+    <section class="related-products section">
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">انتخاب‌های مشابه</span>
+          <h2>محصولات <b>مشابه، دسته‌بندی‌شده</b></h2>
+        </div>
+      </div>
+      {% for group in related_groups %}
+      <div class="related-category-group">
+        <div class="related-category-heading"><h3>{{ group.title }}</h3><span>{{ group.products|length }} مدل مشابه</span></div>
+      <div class="product-grid">
+        {% for item in group.products %}
+          <article class="product-card">
+            <div class="product-media">
+              <form class="heart-form" method="post" action="{% url 'website:toggle_wishlist' product_id=item.id %}">
+                {% csrf_token %}<button class="heart" type="submit"><i class="{% if item.is_in_wishlist %}fa-solid{% else %}fa-regular{% endif %} fa-heart"></i></button>
+              </form>
+              <a href="{% url 'website:product' pid=item.id %}" class="product-image-link">{% if item.display_image_url %}<img src="{{ item.display_image_url }}" alt="{{ item.name }}" loading="lazy">{% else %}
+              <div class="product-image-placeholder">
+                تصویر ثبت نشده
+              </div>
+              {% endif %}</a>
+            </div>
+            <div class="product-info">
+              <div class="product-category">
+                {{ item.brand|default:'برند ثبت نشده' }}
+              </div>
+              <h3>
+                <a href="{% url 'website:product' pid=item.id %}">{{ item.name }}</a>
+              </h3>
+              <div class="rating">
+                {% if item.review_count %}<span class="stars">★</span><small>{{ item.avg_rating|floatformat:1 }} از ۵ · {{ item.review_count }} نظر</small>{% else %}<small class="rating-empty">بدون نظر تأییدشده</small>{% endif %}
+              </div>
+              <div class="product-bottom">
+                <div class="price">
+                  <b>{{ item.price|fa_intcomma }}</b><span>تومان</span>
+                </div>
+                <a class="add-cart" href="{% url 'website:product' pid=item.id %}"><i class="fa-solid fa-cart-plus"></i></a>
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+      </div>
+      {% endfor %}
+    </section>
+  {% endif %}
+  <section class="reviews-box" id="reviews">
+    <div class="section-head">
+      <div>
+        <span class="section-kicker">بازخورد کاربران</span>
+        <h2>
+          امتیاز و <b>نظرات ثبت‌شده</b>
+        </h2>
+      </div>
+      <span class="review-count">{{ review_total }} نظر</span>
+    </div>
+    <div class="review-summary">
+      <div class="review-score">
+        <strong>{{ average_rating|default:'0' }}</strong>{% if review_total %}
+        <div class="score-stars">
+          ★★★★★
+        </div>
+        <span>{{ average_rating|floatformat:1 }} از ۵ • بر اساس {{ review_total }} نظر</span>{% else %}<span>هنوز نظری برای این محصول تأیید نشده است.</span>{% endif %}
+      </div>
+      <div class="review-bars">
+        {% for star,count in review_stats.items %}
+          <div class="review-bar-row">
+            <a href="?rating={{ star }}#reviews" aria-label="نمایش نظرهای {{ star }} ستاره">{{ star }}</a><i class="fa-solid fa-star"></i>
+            <div class="review-bar">
+              <b style="width:{% if review_total %}{% widthratio count review_total 100 %}{% else %}0{% endif %}%"></b>
+            </div>
+            <small>{{ count }}</small>
+          </div>
+        {% endfor %}
+      </div>
+      <div class="review-summary-note">
+        <i class="fa-solid fa-circle-check"></i><b>بررسی نظرات</b><span>وضعیت خریدِ تأییدشده کنار نظرها نمایش داده می‌شود.</span>
+      </div>
+    </div>
+    {% if user.is_authenticated %}
+      <form method="post" class="review-form">
+        {% csrf_token %}
+        <div class="review-form-head">
+          <div class="review-avatar big">
+            <i class="fa-regular fa-pen-to-square"></i>
+          </div>
+          <div>
+            <b>{% if review_form.instance.pk %}ویرایش تجربه خرید شما{% else %}دیدگاه خود را درباره این کالا بنویسید{% endif %}</b><small>به خریداران دیگر کمک کنید انتخاب دقیق‌تری داشته باشند.</small>
+          </div>
+        </div>
+        <div class="review-form-section">
+          <label class="review-field-title" for="id_rating">امتیاز شما به این محصول <em>الزامی</em></label>
+          <div class="star-picker" role="radiogroup" aria-label="امتیاز از یک تا پنج">
+            <div class="star-rating-control">
+              {% for choice in review_form.rating %}<span class="star-choice">{{ choice.tag }}<label for="{{ choice.id_for_label }}" title="{{ choice.choice_label }}" aria-label="{{ choice.choice_label }}">★</label></span>{% endfor %}
+            </div>
+            <span class="rating-feedback" id="rating-feedback">برای ثبت تجربه‌ات، از ۱ تا ۵ ستاره انتخاب کن.</span>
+          </div>
+        </div>
+        <div class="review-form-section">
+          <label class="review-field-title" for="id_comment">متن دیدگاه <em>الزامی</em></label>
+          <p class="review-field-help">
+            از کیفیت، راحتی، اندازه و تجربه استفاده بگویید؛ اطلاعات شخصی ننویسید.
+          </p>
+          {{ review_form.comment }}
+        </div>
+        <div class="review-points-grid">
+          <label><span><i class="fa-solid fa-circle-plus"></i> نقاط قوت <small>(اختیاری)</small></span>{{ review_form.positive_points }}</label><label><span><i class="fa-solid fa-circle-minus"></i> نقاط ضعف <small>(اختیاری)</small></span>{{ review_form.negative_points }}</label>
+        </div>
+        <label class="recommendation-field"><span>آیا خرید این محصول را پیشنهاد می‌کنید؟</span>{{ review_form.recommendation }}</label> {% for error in review_form.errors.values %}
+        <div class="form-error">
+          {{ error }}
+        </div>
+        {% endfor %} <button class="btn btn-primary" type="submit"><i class="fa-solid fa-paper-plane"></i> {% if review_form.instance.pk %}به‌روزرسانی نظر{% else %}ثبت نظر{% endif %}</button>
+      </form>
+    {% else %}
+      <div class="login-review">
+        <i class="fa-regular fa-comment-dots"></i>
+        <div>
+          <b>تجربه‌ات را با دیگران به اشتراک بگذار</b><span>برای ثبت نظر و امتیاز باید وارد حساب کاربری شوی.</span>
+        </div>
+        <a class="btn btn-primary" href="{% url 'account:login' %}?next={% url 'website:product' pid=product.id %}">ورود</a>
+      </div>
+      {% endif %} {% if selected_rating %}
+      <div class="selected-rating-filter">
+        نمایش نظرهای <b>{{ selected_rating }} ستاره</b><a href="?review_sort={{ review_sort }}#reviews">حذف فیلتر ×</a>
+      </div>
+    {% endif %}
+    <div class="review-toolbar">
+      <b>نظرات کاربران</b>
+      <div class="review-filters">
+        <a class="{% if review_sort == 'newest' %}active{% endif %}" href="?review_sort=newest#reviews">جدیدترین</a> <a class="{% if review_sort == 'helpful' %}active{% endif %}" href="?review_sort=helpful#reviews">مفیدترین</a> <a class="{% if review_sort == 'highest' %}active{% endif %}" href="?review_sort=highest#reviews">بیشترین امتیاز</a> <a class="{% if review_sort == 'lowest' %}active{% endif %}" href="?review_sort=lowest#reviews">کمترین امتیاز</a>
+      </div>
+    </div>
+    <div class="review-list">
+      {% for review in reviews %}
+        <article class="review-item">
+          <div class="review-avatar">
+            {{ review.user.username|first|upper }}
+          </div>
+          <div class="review-content">
+            <div class="review-meta">
+              <b>{{ review.reviewer_name }}</b>{% if review.is_verified_purchase %}<span class="verified-buyer"><i class="fa-solid fa-circle-check"></i> خریدار این محصول</span>{% endif %}<small>{{ review.created_at }}</small>
+            </div>
+            <div class="stars">
+              {% for x in "12345"|make_list %}{% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}{% endfor %}
+            </div>
+            <p>
+              {{ review.comment|default:"امتیازی ثبت شده است." }}
+            </p>
+            {% if review.positive_points or review.negative_points %}
+              <div class="review-points">
+                <div>
+                  {% if review.positive_points %}<b><i class="fa-solid fa-plus"></i> نقاط قوت</b><span>{{ review.positive_points }}</span>{% endif %}
+                </div>
+                <div>
+                  {% if review.negative_points %}<b><i class="fa-solid fa-minus"></i> نقاط ضعف</b><span>{{ review.negative_points }}</span>{% endif %}
+                </div>
+              </div>
+              {% endif %} {% if review.recommendation == 'yes' %}<span class="recommendation yes"><i class="fa-solid fa-thumbs-up"></i> پیشنهاد این کاربر برای خرید</span>{% elif review.recommendation == 'no' %}<span class="recommendation no"><i class="fa-solid fa-thumbs-down"></i> این کاربر پیشنهاد نمی‌کند</span>{% endif %}
+              <div class="review-footer">
+                <span>آیا این نظر برایتان مفید بود؟</span><button class="helpful-btn {% if review.user_vote == True %}done{% endif %}" data-vote="yes" data-url="{% url 'website:review_helpful' review_id=review.id %}" type="button"><i class="fa-regular fa-thumbs-up"></i> بله <b class="yes-count">{{ review.helpful_count }}</b></button><button class="helpful-btn helpful-no {% if review.user_vote == False %}done{% endif %}" data-vote="no" data-url="{% url 'website:review_helpful' review_id=review.id %}" type="button"><i class="fa-regular fa-thumbs-down"></i> خیر <b class="no-count">{{ review.not_helpful_count }}</b></button><small class="vote-message" aria-live="polite"></small>
+              </div>
+            </div>
+          </article>
+        {% empty %}
+          <div class="empty-review">
+            <i class="fa-regular fa-comments"></i><b>هنوز نظری ثبت نشده</b><span>اولین نفری باشید که تجربه‌اش را ثبت می‌کند.</span>
+          </div>
+        {% endfor %}
+      </div>
+      {% if reviews_page.has_other_pages %}
+        <nav class="review-pagination" aria-label="صفحه‌بندی نظرات محصول">
+          {% if reviews_page.has_previous %}<a href="?review_sort={{ review_sort }}&reviews_page={{ reviews_page.previous_page_number }}#reviews" rel="prev">نظرات قبلی</a>{% endif %} <span>صفحه {{ reviews_page.number }} از {{ reviews_page.paginator.num_pages }}</span> {% if reviews_page.has_next %}<a href="?review_sort={{ review_sort }}&reviews_page={{ reviews_page.next_page_number }}#reviews" rel="next">نظرات بعدی</a>{% endif %}
+        </nav>
+      {% endif %}
+    </section>
+  </div>
+  <script>
+(function(){
+ const control=document.querySelector('.star-rating-control'); if(!control) return;
+ const feedback=document.getElementById('rating-feedback');
+ const words={1:'اصلاً راضی نبودم',2:'راضی نبودم',3:'معمولی',4:'خوب بود',5:'عالی بود'};
+ const choices=[...control.querySelectorAll('.star-choice')];
+ function paint(value){choices.forEach((item,index)=>item.classList.toggle('is-lit',index < value)); if(value){feedback.textContent=words[value]+' · '+value+' از ۵';feedback.classList.add('selected')}else{feedback.textContent='برای ثبت تجربه‌ات، از ۱ تا ۵ ستاره انتخاب کن.';feedback.classList.remove('selected')}}
+ const checked=control.querySelector('input:checked'); paint(checked?Number(checked.value):0);
+ choices.forEach(item=>{const input=item.querySelector('input');item.addEventListener('mouseenter',()=>paint(Number(input.value)));item.addEventListener('mouseleave',()=>{const current=control.querySelector('input:checked');paint(current?Number(current.value):0)});input.addEventListener('change',()=>paint(Number(input.value)));});
+})();
+document.querySelectorAll('.review-footer .helpful-btn').forEach(btn => btn.addEventListener('click', async () => {
+  const footer = btn.closest('.review-footer');
+  const message = footer.querySelector('.vote-message');
+  const data = new URLSearchParams({vote: btn.dataset.vote});
+  try {
+    const r = await fetch(btn.dataset.url, {method:'POST', body:data, headers:{'X-CSRFToken': '{{ csrf_token }}', 'X-Requested-With':'XMLHttpRequest', 'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'}});
+    const d = await r.json();
+    if (d.ok) {
+      footer.querySelector('.yes-count').textContent = d.count ?? 0;
+      footer.querySelector('.no-count').textContent = d.not_helpful_count ?? 0;
+      footer.querySelectorAll('.helpful-btn').forEach(b => b.classList.toggle('done', b.dataset.vote === d.vote));
+      message.textContent = d.message || 'رأی شما ثبت شد.';
+    } else { message.textContent = d.message || 'ثبت رأی انجام نشد.'; }
+  } catch(e) { message.textContent = 'ارتباط برقرار نشد؛ دوباره تلاش کنید.'; }
+}));
+window.NOVA_VARIANTS = [
+{% for v in variant_options %}{"id":"{{ v.id }}","color":"{{ v.color|escapejs }}","size":"{{ v.size|escapejs }}","stock":{{ v.stock }},"price":"{{ v.price|floatformat:0 }}"}{% if not forloop.last %},{% endif %}{% endfor %}
+];
+window.NOVA_PRODUCT_PRICE = "{{ product.price|floatformat:0 }}";
+window.NOVA_ADD_URL = "{% url 'website:add_to_cart_form' pid=product.id %}";
+window.NOVA_CART_ADD = "{% url 'website:cart_add' pid=product.id %}";
+window.NOVA_CART_URL = "{% url 'website:cart' %}";
+window.NOVA_CSRF = '{{ csrf_token }}';
+</script>
+  {% endblock %} {% block extra_js %}
+  <script src="{% load static %}{% static 'js/product.js' %}"></script>
+{% endblock %}

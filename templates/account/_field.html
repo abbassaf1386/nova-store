@@ -1,0 +1,12 @@
+<div class="auth-field{% if field.errors %} has-error{% endif %}">
+  <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+  <div class="auth-input-wrap">
+    {{ field }}
+    {% if field.field.widget.input_type == 'password' %}<button type="button" class="pw-toggle" data-pw-toggle aria-pressed="false" aria-label="نمایش رمز عبور"><span class="icon-show"><i class="fa-regular fa-eye"></i></span><span class="icon-hide"><i class="fa-regular fa-eye-slash"></i></span></button>{% endif %}
+  </div>
+  {% if show_help and field.help_text %}
+    <div class="auth-help">
+      {{ field.help_text }}
+    </div>
+    {% endif %} {% for error in field.errors %}<small class="form-error" role="alert">{{ error }}</small>{% endfor %}
+  </div>

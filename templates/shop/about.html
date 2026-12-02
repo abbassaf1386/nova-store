@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+{% block title %}درباره NOVA | فروشگاه تخصصی کفش{% endblock %} {% block meta_description %}با رویکرد NOVA در انتخاب کفش آشنا شوید؛ اطلاعات روشن محصول، بررسی تنوع و سایز، سفارش ساده و پشتیبانی پاسخ‌گو.{% endblock %} {% block content %}
+<section class="nova-about-hero">
+  <img class="nova-about-hero-photo" src="https://images.unsplash.com/photo-1728724794795-681832a6afd0?auto=format&fit=crop&w=1800&q=85" alt="تصویر واقعی کتانی ورزشی در عکاسی محصول" fetchpriority="high">
+  <div class="nova-about-hero-shade">
+  </div>
+  <div class="container nova-about-hero-content">
+    <span class="nova-about-eyebrow">NOVA / OUR STORY</span>
+    <h1>
+      انتخاب بهتر، با اطلاعات روشن‌تر
+    </h1>
+    <p>
+      ما در NOVA تجربه خرید کفش را ساده‌تر و قابل‌فهم‌تر طراحی می‌کنیم؛ از دیدن مشخصات و رنگ‌بندی تا بررسی سایزهای موجود و پیگیری سفارش.
+    </p>
+    <a class="nova-about-primary" href="{% url 'website:products' %}">مشاهده فروشگاه <i class="fa-solid fa-arrow-left"></i></a>
+  </div>
+  <div class="nova-about-hero-caption">
+    تصویر الهام‌بخش کفش ورزشی · منبع تصویر: Unsplash
+  </div>
+</section>
+<div class="container nova-about-page">
+  <section class="nova-about-intro">
+    <div>
+      <span class="nova-about-kicker">درباره فروشگاه</span>
+      <h2>
+        خرید کفش نباید با حدس و ابهام همراه باشد.
+      </h2>
+    </div>
+    <div class="nova-about-copy">
+      <p>
+        NOVA یک فروشگاه آنلاین برای بررسی و انتخاب کفش است. هدف ما این است که اطلاعات کاربردی هر کالا در دسترس باشد تا پیش از ثبت سفارش بتوانید نام و مشخصات محصول، قیمت درج‌شده، رنگ‌ها و سایزهای قابل انتخاب را بررسی کنید.
+      </p>
+      <p>
+        ما به‌جای وعده‌های بزرگ و غیرقابل‌سنجش، روی جزئیاتی تمرکز می‌کنیم که در یک خرید اینترنتی اهمیت دارند: توضیح روشن، نمایش وضعیت موجودی، مسیر سفارش قابل‌پیگیری و راه ارتباط مشخص با پشتیبانی.
+      </p>
+    </div>
+  </section>
+  <section class="nova-about-values">
+    <article>
+      <span class="nova-about-number">01</span><i class="fa-solid fa-clipboard-list"></i>
+      <h3>
+        اطلاعات قابل بررسی
+      </h3>
+      <p>
+        مشخصات، قیمت و گزینه‌های هر کالا باید در صفحه همان محصول دیده شوند. موجودی هر رنگ و سایز نیز مبنای امکان انتخاب و سفارش است.
+      </p>
+    </article>
+    <article>
+      <span class="nova-about-number">02</span><i class="fa-solid fa-ruler-combined"></i>
+      <h3>
+        انتخاب آگاهانه سایز
+      </h3>
+      <p>
+        تنوع‌های ثبت‌شده را پیش از افزودن کالا به سبد بررسی کنید. راهنمای خرید و اطلاعات صفحه محصول برای تصمیم‌گیری بهتر در دسترس‌اند.
+      </p>
+    </article>
+    <article>
+      <span class="nova-about-number">03</span><i class="fa-solid fa-truck-fast"></i>
+      <h3>
+        اطلاع از روند ارسال
+      </h3>
+      <p>
+        روش و برآورد هزینه ارسال پیش از نهایی‌کردن سفارش نمایش داده می‌شود. مبلغ نهایی باید در مرحله ثبت سفارش بررسی شود.
+      </p>
+    </article>
+    <article>
+      <span class="nova-about-number">04</span><i class="fa-solid fa-headset"></i>
+      <h3>
+        راه ارتباط روشن
+      </h3>
+      <p>
+        اگر درباره مشخصات کالا، ثبت سفارش یا پیگیری خرید پرسشی دارید، از مسیر پشتیبانی با فروشگاه در ارتباط باشید.
+      </p>
+    </article>
+  </section>
+  <section class="nova-about-process">
+    <div class="nova-about-process-image">
+      <img src="https://images.unsplash.com/photo-1652541188935-8e79c0fe9bbf?auto=format&fit=crop&w=1100&q=85" alt="عکاسی واقعی از کفش‌های کتانی سفید" loading="lazy"> <span>Footwear / Product inspiration</span>
+    </div>
+    <div class="nova-about-process-copy">
+      <span class="nova-about-kicker">تجربه خرید در NOVA</span>
+      <h2>
+        از بررسی محصول تا پیگیری سفارش
+      </h2>
+      <ol>
+        <li>
+          <b>محصول را بررسی کنید</b><span>مشخصات، توضیحات و قیمت درج‌شده را در صفحه کالا بخوانید.</span>
+        </li>
+        <li>
+          <b>رنگ و سایز را انتخاب کنید</b><span>فقط گزینه‌هایی را انتخاب کنید که در بخش تنوع و موجودی فعال هستند.</span>
+        </li>
+        <li>
+          <b>سفارش را ثبت کنید</b><span>اطلاعات ارسال و مبلغ نهایی را پیش از تأیید سفارش مرور کنید.</span>
+        </li>
+        <li>
+          <b>سفارش را پیگیری کنید</b><span>وضعیت خرید را از بخش سفارش‌های حساب کاربری یا پشتیبانی دنبال کنید.</span>
+        </li>
+      </ol>
+    </div>
+  </section>
+  <aside class="nova-about-transparency">
+    <i class="fa-solid fa-circle-info"></i>
+    <div>
+      <b>یک نکته مهم درباره تصاویر</b>
+      <p>
+        تصاویر اینترنتی این نسخه برای نمایش ظاهر و فضای فروشگاه استفاده شده‌اند و لزوماً عکس همان مدل، رنگ یا کالای قابل‌فروش نیستند. پیش از عرضه واقعی هر محصول، تصویر اختصاصی و مشخصات تأییدشده همان کالا باید توسط مدیریت فروشگاه بارگذاری شود. نام برند یا مدل مرجع نیز به‌تنهایی به معنی موجودی یا تأیید اصالت کالا نیست.
+      </p>
+    </div>
+  </aside>
+  <section class="nova-about-cta">
+    <div>
+      <span class="nova-about-kicker">با NOVA همراه شوید</span>
+      <h2>
+        برای انتخاب بعدی آماده‌اید؟
+      </h2>
+      <p>
+        مدل‌ها را بررسی کنید یا برای دریافت راهنمایی با پشتیبانی در ارتباط باشید.
+      </p>
+    </div>
+    <div class="nova-about-cta-actions">
+      <a class="nova-about-primary" href="{% url 'website:products' %}">رفتن به فروشگاه <i class="fa-solid fa-arrow-left"></i></a><a class="nova-about-secondary" href="{% url 'website:contact' %}">تماس با پشتیبانی</a>
+    </div>
+  </section>
+</div>
+{% endblock %}

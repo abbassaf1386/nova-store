@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% load humanize static %}
+{% block title %}تکمیل سفارش | NOVA{% endblock %} {% block extra_js %}
+{{ shipping_rates|json_script:"shipping-rates-data" }}
+{{ shipping_near_cities|json_script:"shipping-near-cities-data" }}
+{{ iran_geo|json_script:"iran-geo-data" }}
+<script src="{% static 'js/geo-select.js' %}"></script>
+<script>
+(function(){
+ const city=document.getElementById('id_shipping_city');
+ const shipping=document.getElementById('shipping-cost-value');
+ const total=document.getElementById('checkout-total-value');
+ if(!city||!shipping||!total)return;
+ const subtotal=Number('{{ cart_subtotal|default:0 }}');
+ const threshold=Number('{{ shipping_free_threshold }}');
+ const rates={};
+ try{JSON.parse(document.getElementById('shipping-rates-data').textContent).forEach(row=>rates[row.city.trim().toLocaleLowerCase()]=Number(row.fee));}catch(e){}
+ const near=new Set(JSON.parse(document.getElementById('shipping-near-cities-data').textContent).map(x=>String(x).trim().toLocaleLowerCase()));
+ const nearFee=Number('{{ shipping_near_fee }}'); const farFee=Number('{{ shipping_far_fee }}');
+ const fmt=n=>new Intl.NumberFormat('fa-IR').format(n)+' تومان';
+ function update(){const name=city.value.trim().toLocaleLowerCase();let fee=rates[name]??(near.has(name)?nearFee:farFee);if(threshold>0&&subtotal>=threshold)fee=0;shipping.textContent=fee?fmt(fee):'رایگان';total.textContent=fmt(subtotal+fee);}
+ city.addEventListener('change',update);city.addEventListener('input',update);update();
+})();
+</script>
+{% endblock %} {% block content %}
+<div class="container page-shell">
+  <div class="checkout-flow">
+    <span class="done">۱. سبد خرید</span><i class="fa-solid fa-chevron-left"></i><span class="active">۲. اطلاعات ارسال</span><i class="fa-solid fa-chevron-left"></i><span>۳. ثبت سفارش</span>
+  </div>
+  <div class="checkout-layout">
+    <div class="checkout-card">
+      <div class="checkout-card-head">
+        <span class="section-kicker">مرحله دوم</span>
+        <h1>
+          اطلاعات ارسال
+        </h1>
+        <p>
+          اطلاعات را دقیق وارد کن تا سفارش بدون مشکل ثبت شود.
+        </p>
+      </div>
+      <form method="post">
+        {% csrf_token %}<input type="hidden" name="checkout_token" value="{{ checkout_token }}">{% for field in form %}<label class="co-field{% if field.errors %} has-error{% endif %}" for="{{ field.id_for_label }}"><span class="co-label">{{ field.label }}{% if field.field.required %}<em aria-hidden="true">*</em>{% endif %}</span>{{ field }}{% if field.name == 'shipping_city' %}<small class="field-help">فقط شهرهای همان استان نمایش داده می‌شود. شهرتان را پیدا نکردید؟ <a href="{% url 'website:contact' %}">با پشتیبانی تماس بگیرید</a>.</small>{% endif %}{% for error in field.errors %}<small class="form-error" role="alert">{{ error }}</small>{% endfor %}</label>{% endfor %}
+        <p class="checkout-shipping-note">
+          استان را انتخاب کنید تا فهرست شهرهای همان استان نمایش داده شود. هزینه تخمینی ارسال: شهرهای نزدیک قم ۴۵٬۰۰۰ تومان و شهرهای دور، از جمله یزد در حدود ۵۰۰ کیلومتر، ۵۵٬۰۰۰ تومان. مبلغ قطعی به تعرفه و وزن مرسوله بستگی دارد.
+        </p>
+        <div class="checkout-security">
+          <i class="fa-solid fa-shield-halved"></i><span><b>اطلاعات شما محافظت می‌شود</b><small>اطلاعات ثبت سفارش فقط برای پردازش و ارسال سفارش استفاده می‌شود.</small></span>
+        </div>
+        <button class="btn btn-primary checkout-submit" type="submit">ثبت سفارش <i class="fa-solid fa-arrow-left"></i></button>
+      </form>
+    </div>
+    <aside class="checkout-side checkout-summary">
+      <i class="fa-solid fa-box-open"></i>
+      <h3>
+        خلاصه سفارش
+      </h3>
+      <div class="checkout-summary-items">
+        {% for item in cart_items %}
+          <div>
+            <span>{{ item.product.name }} × {{ item.quantity }}</span><b>{{ item.line_total|fa_intcomma }} تومان</b>
+          </div>
+        {% endfor %}
+      </div>
+      <div class="checkout-summary-row">
+        <span>جمع کالاها</span><b>{{ cart_subtotal|fa_intcomma }} تومان</b>
+      </div>
+      <div class="checkout-summary-row">
+        <span>هزینه ارسال</span><b id="shipping-cost-value">{% if shipping_cost %}{{ shipping_cost|fa_intcomma }} تومان{% else %}رایگان{% endif %}</b>
+      </div>
+      <div class="checkout-summary-row final">
+        <span>مبلغ نهایی</span><b id="checkout-total-value">{{ checkout_total|fa_intcomma }} تومان</b>
+      </div>
+      <p>
+        بعد از ثبت، سفارش در بخش «سفارش‌های من» قابل پیگیری است.
+      </p>
+      <a href="{% url 'website:cart' %}">بازگشت به سبد خرید</a>
+    </aside>
+  </div>
+</div>
+{% endblock %}

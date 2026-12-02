@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}افزودن به سبد | {{ product.name }}{% endblock %} {% block content %}
+<div class="container page-shell">
+  <div class="checkout-flow">
+    <span class="active">۱. انتخاب کالا</span><i class="fa-solid fa-chevron-left"></i><span>۲. اطلاعات سفارش</span><i class="fa-solid fa-chevron-left"></i><span>۳. ثبت نهایی</span>
+  </div>
+  <div class="quick-add-card">
+    <div class="quick-add-product">
+      <img src="{{ product.display_image_url }}" alt="{{ product.name }}">
+      <div>
+        <span>{{ product.brand|default:"برند ثبت نشده" }}</span>
+        <h1>
+          {{ product.name }}
+        </h1>
+        {% if variant %}
+          <p>
+            رنگ: <b>{{ variant.color }}</b> • سایز: <b>{{ variant.size }}</b>
+          </p>
+          {% endif %}<strong>{% if variant %}{{ variant.effective_price|fa_intcomma }}{% else %}{{ product.price|fa_intcomma }}{% endif %} تومان</strong>
+        </div>
+      </div>
+      <form method="post" action="{% url 'website:confirm_order' pid=product.id %}" class="quick-add-form">
+        {% csrf_token %}<input type="hidden" name="order_token" value="{{ quick_order_token }}">{% if has_any_variants %}<label>انتخاب رنگ و سایز<select name="variant_id" required>
+        <option value="">
+        انتخاب کنید
+      </option>
+      {% for option in variants %}
+        <option value="{{ option.id }}" {% if variant.id == option.id %}selected{% endif %}>
+        {{ option.color }} / سایز {{ option.size }} — {{ option.effective_price|fa_intcomma }} تومان ({{ option.stock }} عدد)
+      </option>
+      {% endfor %}</select></label>{% endif %}{% for field in form %}<label>{{ field.label }}{{ field }}{% for error in field.errors %}<small class="form-error">{{ error }}</small>{% endfor %}</label>{% endfor %}
+      <div class="checkout-security">
+        <i class="fa-solid fa-shield-halved"></i><span><b>ثبت سفارش</b><small>اطلاعات سفارش فقط برای پردازش و ارسال استفاده می‌شود.</small></span>
+      </div>
+      {% if stock_available %}<button class="btn btn-primary" type="submit">ثبت سفارش <i class="fa-solid fa-arrow-left"></i></button>{% else %}
+      <div class="form-error">
+        {% if not has_any_variants %}سایز و رنگ این محصول هنوز در فروشگاه ثبت نشده است؛ تا ثبت تنوع واقعی امکان خرید وجود ندارد.{% else %}این کالا در حال حاضر ناموجود است.{% endif %}
+      </div>
+      <button class="btn btn-primary" type="button" disabled>{% if not has_any_variants %}تنوع ثبت نشده{% else %}ناموجود{% endif %}</button>{% endif %}
+    </form>
+  </div>
+</div>
+{% endblock %}

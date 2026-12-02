@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}{{ brand_name }} | خرید کفش {{ brand_name }} از NOVA{% endblock %} {% block meta_description %}خرید کفش {{ brand_name }} با {{ stats.total|fa_digits }} مدل، قیمت از {{ stats.low|fa_intcomma }} تومان؛ رنگ و سایز موجود را همین‌جا ببینید.{% endblock %} {% block content %}
+<div class="nv-brandpage">
+  <section class="nv-brand-cover">
+    <div class="container">
+      <div class="nv-brand-id">
+        <span class="nv-brand-avatar">{{ brand_name|slice:":1"|upper }}</span>
+        <div>
+          <h1>
+            {{ brand_name }}
+          </h1>
+          <p>
+            فروشگاه رسمی برند در NOVA
+          </p>
+        </div>
+      </div>
+      <div class="nv-brand-stats">
+        <div>
+          <b>{{ stats.total|fa_digits }}</b><span>مدل</span>
+        </div>
+        <div>
+          <b>{{ stats.low|fa_intcomma }}</b><span>کمترین قیمت (تومان)</span>
+        </div>
+        <div>
+          <b>{{ stats.high|fa_intcomma }}</b><span>بیشترین قیمت (تومان)</span>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="container">
+    {% include 'shop/_category_bar.html' %}
+    <div class="nv-brands" style="margin:18px 0">
+      {% for c in brand_categories %}<a class="nv-brand-chip" href="{% url 'website:category' cat_name=c.name %}">{{ c.name }}<small>{{ c.n|fa_digits }}</small></a>{% endfor %}
+    </div>
+    <div class="nv-sec-head">
+      <h2>
+        محصولات {{ brand_name }}
+      </h2>
+      <form method="get">
+        <select name="sort" onchange="this.form.submit()" class="nv-select" aria-label="مرتب‌سازی">
+        <option value="newest" {% if sort == 'newest' %}selected{% endif %}>
+        جدیدترین
+      </option>
+      <option value="popular" {% if sort == 'popular' %}selected{% endif %}>
+      پرفروش‌ترین
+    </option>
+    <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>
+    ارزان‌ترین
+  </option>
+  <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>
+  گران‌ترین
+</option>
+</select>
+</form>
+</div>
+<div class="nv-grid">
+  {% for product in products %}
+    {% include 'shop/_product_card.html' %}
+  {% endfor %}
+</div>
+{% if page_obj.has_other_pages %}
+  <nav class="pagination">
+    {% if page_obj.has_previous %}<a href="?sort={{ sort }}&page={{ page_obj.previous_page_number }}">قبلی</a>{% endif %}<span>{{ page_obj.number|fa_digits }} از {{ page_obj.paginator.num_pages|fa_digits }}</span>{% if page_obj.has_next %}<a href="?sort={{ sort }}&page={{ page_obj.next_page_number }}">بعدی</a>{% endif %}
+  </nav>
+{% endif %}
+</div>
+</div>
+{% endblock %}

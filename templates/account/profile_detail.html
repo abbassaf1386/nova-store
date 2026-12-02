@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% load iranian %}
+{% block title %}حساب کاربری | NOVA{% endblock %} {% block content %}
+<div class="container account-shell">
+  <div class="account-hero">
+    <div>
+      <span class="section-kicker">حساب کاربری</span>
+      <h1>
+        سلام، {{ user.first_name|default:user.username }}
+      </h1>
+      <p>
+        مدیریت سفارش‌ها، علاقه‌مندی‌ها و اطلاعات حساب در یکجا.
+      </p>
+    </div>
+    <div class="profile-hero-actions">
+      <a class="btn btn-outline-danger" href="{% url 'account:profile-update' %}"><i class="fa-solid fa-pen"></i> ویرایش پروفایل</a>
+      <form class="inline-form" method="post" action="{% url 'account:logout' %}">
+        {% csrf_token %}<button type="submit" class="btn btn-outline-danger"><i class="fa-solid fa-arrow-right-from-bracket"></i> خروج از حساب</button>
+      </form>
+    </div>
+  </div>
+  <div class="account-stats">
+    <a href="{% url 'website:order_list' %}"><b>{{ orders_count }}</b><span>سفارش‌ها</span></a><a href="{% url 'website:wishlist_page' %}"><b>{{ wishlist_count }}</b><span>علاقه‌مندی‌ها</span></a>
+    <div>
+      <b>{{ reviews_count }}</b><span>نظرات من</span>
+    </div>
+  </div>
+  <div class="account-grid">
+    <section class="account-card">
+      <div class="account-card-head">
+        <h2>
+          اطلاعات شخصی
+        </h2>
+        <a href="{% url 'account:profile-update' %}">ویرایش</a>
+      </div>
+      <div class="profile-row">
+        <span>نام</span><b>{{ user.get_full_name|default:'ثبت نشده' }}</b>
+      </div>
+      <div class="profile-row">
+        <span>ایمیل</span><b>{{ user.email|default:"ثبت نشده" }}</b>
+      </div>
+      <div class="profile-row">
+        <span>شماره تلفن</span><b>{{ profile.phone_number|default:"ثبت نشده" }}</b>
+      </div>
+      <div class="profile-row">
+        <span>موقعیت</span><b>{{ profile.location|default:'ثبت نشده' }}</b>
+      </div>
+    </section>
+    <section class="account-card quick-links">
+      <div class="account-card-head">
+        <h2>
+          دسترسی سریع
+        </h2>
+      </div>
+      <a href="{% url 'website:order_list' %}"><i class="fa-solid fa-box"></i><span>پیگیری سفارش‌ها</span><i class="fa-solid fa-chevron-left"></i></a><a href="{% url 'website:wishlist_page' %}"><i class="fa-regular fa-heart"></i><span>لیست علاقه‌مندی‌ها</span><i class="fa-solid fa-chevron-left"></i></a><a href="{% url 'website:cart' %}"><i class="fa-solid fa-cart-shopping"></i><span>سبد خرید</span><i class="fa-solid fa-chevron-left"></i></a><a href="{% url 'website:notifications' %}"><i class="fa-regular fa-bell"></i><span>اعلان‌ها{% if unread_notifications %} ({{ unread_notifications|fa_digits }} جدید){% endif %}</span><i class="fa-solid fa-chevron-left"></i></a>{% if user.is_superuser and user == profile.user %}<a href="{% url 'website:ops_dashboard' %}"><i class="fa-solid fa-chart-line"></i><span>مرکز عملیات فروشگاه</span><i class="fa-solid fa-chevron-left"></i></a>{% endif %}
+    </section>
+  </div>
+  <section class="account-card my-reviews-card" id="my-reviews">
+    <div class="account-card-head">
+      <h2>
+        نظرات من
+      </h2>
+      <span class="my-reviews-count">{{ reviews_count }} نظر</span>
+    </div>
+    {% for review in my_reviews %}
+      <article class="my-review-row">
+        <a class="my-review-image" href="{{ review.product.get_absolute_url }}" aria-label="مشاهده {{ review.product.name }}"> {% if review.product.image %}<img src="{{ review.product.image.url }}" alt="{{ review.product.name }}" loading="lazy">{% else %}<span>کفش</span>{% endif %} </a>
+        <div class="my-review-content">
+          <a class="my-review-product" href="{{ review.product.get_absolute_url }}">{{ review.product.name }}</a>
+          <div class="my-review-meta">
+            <span class="my-review-stars" aria-label="امتیاز {{ review.rating }} از ۵">{% for n in "12345"|make_list %}{% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}{% endfor %}</span><time datetime="{{ review.created_at|date:'c' }}">{{ review.created_at|jalali }}</time> {% if review.is_approved %}<span class="review-status approved">منتشر شده</span>{% else %}<span class="review-status pending">در انتظار بررسی</span>{% endif %}
+          </div>
+          <p>
+            {{ review.comment|default:"برای این محصول امتیاز ثبت کرده‌اید."|truncatechars:260 }}
+          </p>
+          {% if review.positive_points %}<small><b>نقاط قوت:</b> {{ review.positive_points|truncatechars:120 }}</small>{% endif %} {% if review.negative_points %}<small><b>نقاط ضعف:</b> {{ review.negative_points|truncatechars:120 }}</small>{% endif %}
+        </div>
+      </article>
+    {% empty %}
+      <div class="my-reviews-empty">
+        <i class="fa-regular fa-comments"></i><b>هنوز نظری ثبت نکرده‌اید</b>
+        <p>
+          پس از ثبت نظر برای محصولات، می‌توانید همه‌ی آن‌ها را از این بخش پیگیری کنید.
+        </p>
+        <a class="btn btn-primary" href="{% url 'index' %}">مشاهده محصولات</a>
+      </div>
+      {% endfor %} {% if my_reviews.has_other_pages %}
+      <nav class="review-pagination" aria-label="صفحه‌بندی نظرات من">
+        {% if my_reviews.has_previous %}<a href="?reviews_page={{ my_reviews.previous_page_number }}#my-reviews" rel="prev">قبلی</a>{% endif %} <span>صفحه {{ my_reviews.number }} از {{ my_reviews.paginator.num_pages }}</span> {% if my_reviews.has_next %}<a href="?reviews_page={{ my_reviews.next_page_number }}#my-reviews" rel="next">بعدی</a>{% endif %}
+      </nav>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

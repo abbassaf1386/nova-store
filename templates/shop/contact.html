@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% load static iranian %}
+{% block title %}پشتیبانی آنلاین | NOVA{% endblock %}
+{% block meta_description %}گفت‌وگوی آنلاین و پیگیری درخواست‌های پشتیبانی فروشگاه NOVA.{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/support.css' %}">{% endblock %}
+{% block extra_js %}<script src="{% static 'js/support-chat.js' %}" defer></script>{% endblock %}
+{% block content %}
+<section class="sp-page">
+  <div class="container sp-wrap">
+    <div class="sp-top">
+      <h1><i class="fa-solid fa-headset" aria-hidden="true"></i> پشتیبانی آنلاین</h1>
+      <nav class="sp-crumbs" aria-label="مسیر صفحه">
+        <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+        {% if user.is_authenticated %}<a href="{% url 'account:view_profile' username=user.username %}">حساب کاربری</a>{% else %}<a href="{% url 'account:login' %}?next={{ request.path|urlencode }}">ورود به حساب</a>{% endif %}
+      </nav>
+    </div>
+
+    <section class="sp-card" aria-label="گفت‌وگوی پشتیبانی">
+      <header class="sp-head">
+        <img class="sp-avatar sp-avatar-lg" src="{% static 'img/nova-agent.svg' %}" alt="" width="64" height="64">
+        <div class="sp-who">
+          <b>پشتیبانی نوا <i class="fa-solid fa-circle-check sp-verified" title="پشتیبان رسمی NOVA" aria-label="پشتیبان رسمی NOVA"></i></b>
+          <small>در خدمت شما هستیم</small>
+        </div>
+        <span class="sp-status"><i aria-hidden="true"></i> آنلاین</span>
+      </header>
+
+      <div class="sp-stream" id="sp-stream" role="log" aria-live="polite" aria-label="پیام‌های گفت‌وگو" tabindex="0">
+        <div class="sp-msg support">
+          <img class="sp-avatar" src="{% static 'img/nova-agent.svg' %}" alt="" width="44" height="44">
+          <div class="sp-col">
+            <div class="sp-bubble">
+              <p>سلام{% if user.is_authenticated %}، {{ user.first_name|default:user.username }} عزیز{% endif %} 👋</p>
+              <p>برای پیگیری سفارش، راهنمای سایز، تعویض و مرجوعی یا پرداخت، موضوع را انتخاب کنید و پیام‌تان را بفرستید. در ساعات کاری پاسخ می‌دهیم.</p>
+            </div>
+          </div>
+        </div>
+
+        {% for item in conversation %}
+          <div class="sp-ticket">
+            <span>کد پیگیری: <strong>{{ item.reference }}</strong> · {{ item.get_topic_display }}</span>
+            <span class="sp-state status-{{ item.status }}">{% if item.status == 'answered' %}پاسخ داده شد{% elif item.status == 'closed' %}بسته شده{% else %}در انتظار پاسخ{% endif %}</span>
+          </div>
+          {% for m in item.thread %}
+            {% if m.role == 'customer' %}
+              <div class="sp-msg customer">
+                <span class="sp-avatar sp-user" aria-hidden="true"><i class="fa-solid fa-user"></i></span>
+                <div class="sp-col">
+                  <div class="sp-bubble"><p>{{ m.body|linebreaksbr }}</p></div>
+                  <div class="sp-meta"><i class="fa-solid {% if m.seen %}fa-check-double is-seen{% else %}fa-check{% endif %}" aria-hidden="true"></i><time datetime="{{ m.at|date:'c' }}">{{ m.at|chat_time }}</time><span class="sr-only">{% if m.seen %}دیده شد{% else %}ارسال شد{% endif %}</span></div>
+                </div>
+              </div>
+            {% else %}
+              <div class="sp-msg support">
+                <img class="sp-avatar" src="{% static 'img/nova-agent.svg' %}" alt="" width="44" height="44">
+                <div class="sp-col">
+                  <div class="sp-bubble"><p>{{ m.body|linebreaksbr }}</p></div>
+                  <div class="sp-meta"><time datetime="{{ m.at|date:'c' }}">{{ m.at|chat_time }}</time></div>
+                </div>
+              </div>
+            {% endif %}
+          {% endfor %}
+          {% if item.status == 'closed' %}<div class="sp-closed"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> این درخواست بسته شده است. اگر هنوز کمک لازم دارید، درخواست جدیدی ثبت کنید.</div>{% endif %}
+        {% empty %}
+          <div class="sp-empty"><i class="fa-regular fa-comments" aria-hidden="true"></i><b>هنوز پیامی ثبت نشده است</b><span>اولین پیام را بفرستید تا گفت‌وگو شروع شود.</span></div>
+        {% endfor %}
+      </div>
+
+      <div class="sp-composer">
+        {% if not user.is_authenticated and not ticket_link %}
+          <div class="sp-login-note"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>برای دیدن تاریخچه پیام‌ها در دفعات بعد، <a href="{% url 'account:login' %}?next={{ request.path|urlencode }}">وارد حساب کاربری</a> شوید. پیام فعلی هم ثبت می‌شود.</span></div>
+        {% endif %}
+
+        {% if active_ticket %}
+          <form method="post" class="sp-form sp-reply" data-sp-form data-draft="reply-{{ active_ticket.id }}">
+            {% csrf_token %}
+            <input type="hidden" name="reply_to" value="{{ active_ticket.id }}">
+            <div class="sp-bar">
+              <div class="sp-tools"><button type="button" class="sp-tool" data-emoji aria-label="افزودن شکلک" aria-haspopup="true" aria-expanded="false"><i class="fa-regular fa-face-smile" aria-hidden="true"></i></button></div>
+              <textarea class="sp-input" name="reply_body" rows="1" maxlength="4000" placeholder="پیام خود را اینجا بنویسید..." aria-label="پیام بعدی در همین گفت‌وگو" autocomplete="off" required></textarea>
+              <button type="submit" class="sp-send"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i><span>ارسال</span></button>
+            </div>
+            <p class="sp-hint">پیام شما به همین گفت‌وگو (کد {{ active_ticket.reference }}) اضافه می‌شود.</p>
+          </form>
+          <details class="sp-new"{% if form.errors %} open{% endif %}>
+            <summary><i class="fa-solid fa-plus" aria-hidden="true"></i> ثبت درخواست جدید با موضوع دیگر</summary>
+            {% include 'shop/_support_new_form.html' %}
+          </details>
+        {% else %}
+          {% include 'shop/_support_new_form.html' %}
+        {% endif %}
+      </div>
+    </section>
+  </div>
+</section>
+{% endblock %}

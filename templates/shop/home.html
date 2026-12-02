@@ -1,0 +1,408 @@
+{% extends 'base.html' %}
+{% block title %}NOVA | فروشگاه آنلاین کفش؛ خرید کتانی، کفش رانینگ، کلاسیک و بچگانه{% endblock %} {% block meta_description %}NOVA؛ فروشگاه آنلاین کفش با بیش از {{ home_stats.products|fa_digits }} مدل کتانی، رانینگ، پیاده‌روی، تمرین و بچگانه. موجودی هر سایز را همان لحظه ببینید و سفارش بدهید.{% endblock %} {% block og_title %}NOVA | فروشگاه آنلاین کفش{% endblock %} {% block extra_css %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"NOVA","url":"{{ request.scheme }}://{{ request.get_host }}/","potentialAction":{"@type":"SearchAction","target":"{{ request.scheme }}://{{ request.get_host }}{% url 'website:search' %}?q={search_term_string}","query-input":"required name=search_term_string"}}</script>
+{% endblock %} {% block content %}
+<div class="nv-home">
+  {# ---------- announcement ticker ---------- #}
+  <div class="nv-ticker" role="note">
+    <div class="container nv-ticker-in">
+      <span><i class="fa-solid fa-ruler-combined"></i> موجودی هر سایز، لحظه‌ای</span> <span><i class="fa-solid fa-truck-fast"></i> {% if free_shipping_threshold %}ارسال رایگان برای خرید بالای {{ free_shipping_threshold|fa_intcomma }} تومان{% else %}هزینه ارسال بر اساس شهر مقصد{% endif %}</span> <span><i class="fa-solid fa-shield-halved"></i> ضمانت اصالت و سلامت کالا</span> <span><i class="fa-solid fa-rotate-left"></i> شرایط بازگشت شفاف</span>
+    </div>
+  </div>
+  {# ---------- hero ---------- #}
+  <section class="nv-hero2 nv-hero-xl" data-hero aria-label="پیشنهادهای ویژه">
+    {% for product in hero_products %} <a class="nv-slide2{% if forloop.first %} active{% endif %}" href="{% url 'website:product' pid=product.id %}" aria-hidden="{% if forloop.first %}false{% else %}true{% endif %}">
+    <div class="container nv-slide2-in">
+      <div class="nv-slide2-copy">
+        <span class="kick">{% if product.brand %}{{ product.brand }}{% else %}NOVA{% endif %}{% if product.discount_percent %} · {{ product.discount_percent|fa_digits }}٪ تخفیف{% endif %}</span>
+        <h2>
+          {{ product.name }}
+        </h2>
+        <p>
+          {% if product.shoe_type %}{{ product.shoe_type }}{% if product.occasion %} · {{ product.occasion }}{% endif %}{% endif %}{% if product.sizes_available %} — {{ product.sizes_available|fa_digits }} سایز آماده ارسال{% endif %}
+        </p>
+        <div class="nv-hero-price">
+          <b>{{ product.price|fa_intcomma }}</b><small>تومان</small>{% if product.discount_percent %}<s>{{ product.compare_price|fa_intcomma }}</s>{% endif %}
+        </div>
+        <span class="nv-cta2"><i class="fa-solid fa-arrow-left"></i> انتخاب سایز و خرید</span>
+      </div>
+      <div class="nv-slide2-art">
+        <img class="nova-real-product-photo" src="{{ product.display_image_url }}" alt="{{ product.name }}" {% if not forloop.first %}loading="lazy"{% endif %}>
+      </div>
+    </div>
+    </a> {% empty %}
+    <div class="nv-slide2 active">
+      <div class="container nv-slide2-in">
+        <div class="nv-slide2-copy">
+          <span class="kick">NOVA</span>
+          <h2>
+            سبک خاص، قدم‌های متفاوت!
+          </h2>
+          <p>
+            کفش مورد نظرت را در کاتالوگ NOVA پیدا کن.
+          </p>
+          <a class="nv-cta2" href="{% url 'website:products' %}"><i class="fa-solid fa-arrow-left"></i> مشاهده محصولات</a>
+        </div>
+      </div>
+    </div>
+    {% endfor %} {% if hero_products|length > 1 %} <button class="nv-arrow2 prev" type="button" data-hero-prev aria-label="اسلاید قبلی"><i class="fa-solid fa-arrow-right"></i></button> <button class="nv-arrow2 next" type="button" data-hero-next aria-label="اسلاید بعدی"><i class="fa-solid fa-arrow-left"></i></button>
+    <div class="nv-hero-nav">
+      {% for product in hero_products %}<button type="button" class="nv-dot{% if forloop.first %} active{% endif %}" aria-label="اسلاید {{ forloop.counter|fa_digits }}"></button>{% endfor %}
+    </div>
+  {% endif %}
+</section>
+{% if not Products and not hero_products %}
+  <section class="nv-section">
+    <div class="container">
+      <div class="nv-empty-home">
+        <h2>
+          کاتالوگ هنوز خالی است
+        </h2>
+        <p>
+          برای ساخت کاتالوگ کامل و دارای موجودی، دستور <code>python manage.py seed_nova_store</code> را اجرا کنید یا محصولات را از پنل مدیریت ثبت کنید.
+        </p>
+      </div>
+    </div>
+  </section>
+  {% endif %} {# ---------- stats ---------- #} {% if home_stats.products %}
+  <section class="nv-section nv-stats-wrap">
+    <div class="container">
+      <div class="nv-stats">
+        <div>
+          <b>{{ home_stats.products|fa_digits }}</b><span>مدل کفش فعال</span>
+        </div>
+        <div>
+          <b>{{ home_stats.pairs|fa_intcomma }}</b><span>جفت آماده ارسال</span>
+        </div>
+        <div>
+          <b>{{ home_stats.categories|fa_digits }}</b><span>دسته‌بندی تخصصی</span>
+        </div>
+        <div>
+          <b>{{ home_stats.lines|fa_digits }}</b><span>خط تولید NOVA</span>
+        </div>
+      </div>
+    </div>
+  </section>
+  {% endif %} {# ---------- categories ---------- #} {% if category_tiles %}
+  <section class="nv-section" aria-label="دسته‌بندی محصولات">
+    <div class="container">
+      <div class="nv-sec-head">
+        <div>
+          <span class="nv-eyebrow">خرید بر اساس نیاز</span>
+          <h2>
+            دسته‌بندی‌ها
+          </h2>
+        </div>
+        <a class="more" href="{% url 'website:products' %}">همه محصولات <i class="fa-solid fa-arrow-left"></i></a>
+      </div>
+      <div class="nv-stories nv-stories-8">
+        {% for t in category_tiles %} <a class="nv-cattile" href="{% url 'website:category' cat_name=t.name %}"> <span class="ring"><span class="in">{% if t.image %}<img src="{{ t.image.url }}" alt="{{ t.name }}" loading="lazy">{% else %}<i class="fa-solid fa-shoe-prints"></i>{% endif %}</span></span> <b>{{ t.name }}</b><small class="nv-count">{{ t.count|fa_digits }} مدل</small> </a>{% endfor %}
+      </div>
+    </div>
+  </section>
+  {% endif %} {# ---------- shop by audience ---------- #} {% if men_products or women_products or kids_products %}
+  <section class="nv-section">
+    <div class="container">
+      <div class="nv-sec-head">
+        <div>
+          <span class="nv-eyebrow">برای همه اعضای خانواده</span>
+          <h2>
+            خرید بر اساس گروه
+          </h2>
+        </div>
+      </div>
+      <div class="nv-audience">
+        {% if men_products and men_products.0.display_image_url %}<a class="nv-aud men" href="{% url 'website:products' %}?gender=men">
+        <div>
+          <h3>
+            مردانه
+          </h3>
+          <p>
+            رانینگ، تمرین و استایل خیابانی
+          </p>
+          <span class="go">مشاهده <i class="fa-solid fa-arrow-left"></i></span>
+        </div>
+        <img src="{{ men_products.0.display_image_url }}" alt="تصویر مرجع اینترنتی کفش ورزشی" loading="lazy"></a>{% endif %} {% if women_products and women_products.0.display_image_url %}<a class="nv-aud women" href="{% url 'website:products' %}?gender=women">
+        <div>
+          <h3>
+            زنانه
+          </h3>
+          <p>
+            سبک، راحت و رنگ‌های شاد
+          </p>
+          <span class="go">مشاهده <i class="fa-solid fa-arrow-left"></i></span>
+        </div>
+        <img src="{{ women_products.0.display_image_url }}" alt="تصویر مرجع اینترنتی کفش" loading="lazy"></a>{% endif %} {% if kids_products and kids_products.0.display_image_url %}<a class="nv-aud kids" href="{% url 'website:products' %}?gender=kids">
+        <div>
+          <h3>
+            بچگانه
+          </h3>
+          <p>
+            مدرسه، بازی و پارک
+          </p>
+          <span class="go">مشاهده <i class="fa-solid fa-arrow-left"></i></span>
+        </div>
+        <img src="{{ kids_products.0.display_image_url }}" alt="تصویر مرجع اینترنتی کفش" loading="lazy"></a>{% endif %}
+      </div>
+    </div>
+  </section>
+  {% endif %} {# ---------- promo banners ---------- #} {% if promo_new or promo_best %}
+  <section class="nv-section">
+    <div class="container nv-promos2">
+      {% if deals and deals.0.display_image_url %}<a class="nv-banner sale" href="{% url 'website:products' %}?sort=price_asc">
+      <div>
+        <h3>
+          تخفیف ویژه
+        </h3>
+        <p>
+          تا <b>{{ max_discount|fa_digits }}٪ تخفیف</b> روی مدل‌های منتخب
+        </p>
+        <span class="go"><i class="fa-solid fa-arrow-left"></i> همین حالا خرید کنید</span>
+      </div>
+      <img src="{{ deals.0.display_image_url }}" alt="تصویر مرجع اینترنتی کتانی" loading="lazy"></a>{% endif %} {% if promo_new and promo_new.display_image_url %}<a class="nv-banner fresh" href="{% url 'website:products' %}?sort=newest">
+      <div>
+        <h3>
+          جدیدترین مدل‌ها
+        </h3>
+        <p>
+          تازه‌ترین کفش‌های اضافه‌شده به NOVA
+        </p>
+        <span class="go"><i class="fa-solid fa-arrow-left"></i> مشاهده جدیدها</span>
+      </div>
+      <img src="{{ promo_new.display_image_url }}" alt="تصویر مرجع اینترنتی کتانی" loading="lazy"></a>{% endif %}
+    </div>
+  </section>
+  {% endif %} {# ---------- bestsellers ---------- #} {% if bestsellers %}
+  <section class="nv-section">
+    <div class="container" data-rail>
+      <div class="nv-sec-head">
+        <div>
+          <span class="nv-eyebrow">محبوب‌ترین‌ها</span>
+          <h2>
+            پرفروش‌ترین محصولات
+          </h2>
+        </div>
+        <a class="more" href="{% url 'website:products' %}?sort=popular">مشاهده همه <i class="fa-solid fa-arrow-left"></i></a>
+      </div>
+      <div class="nv-grid">
+        {% for product in bestsellers %}
+          {% include 'shop/_product_card.html' %}
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+  {% endif %} {# ---------- why NOVA ---------- #}
+  <section class="nv-section">
+    <div class="container">
+      <div class="nv-why">
+        <div class="nv-why-intro">
+          <span class="nv-eyebrow">چرا NOVA؟</span>
+          <h2>
+            خرید کفش، بدون حدس زدن سایز
+          </h2>
+          <p>
+            هر مدل را با رنگ، سایزهای موجود و مشخصات دقیق می‌بینید. اگر مطمئن نیستید، انتخاب‌گر هوشمند بر اساس سبک پا و نیازتان مدل مناسب را پیشنهاد می‌دهد.
+          </p>
+          <a class="nv-cta2" href="{% url 'website:fit_finder' %}"><i class="fa-solid fa-wand-magic-sparkles"></i> انتخاب‌گر هوشمند</a>
+        </div>
+        <div class="nv-why-grid">
+          <div>
+            <i class="fa-solid fa-boxes-stacked"></i><b>موجودی واقعی هر سایز</b><span>سایز ناموجود از همان ابتدا مشخص است؛ سفارش بدون موجودی ثبت نمی‌شود.</span>
+          </div>
+          <div>
+            <i class="fa-solid fa-lock"></i><b>ثبت سفارش امن</b><span>جلوگیری از ثبت دوباره سفارش و فروش بیش از موجودی.</span>
+          </div>
+          <div>
+            <i class="fa-solid fa-scale-balanced"></i><b>مقایسه کالا</b><span>چند مدل را کنار هم بگذارید و تفاوت‌ها را ببینید.</span>
+          </div>
+          <div>
+            <i class="fa-regular fa-bell"></i><b>اطلاع از موجود شدن</b><span>برای سایزهای تمام‌شده اعلان بگیرید.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  {# ---------- by gender tabs ---------- #} {% if men_products or women_products or kids_products %}
+  <section class="nv-section">
+    <div class="container" data-tabs>
+      <div class="nv-sec-head">
+        <div>
+          <span class="nv-eyebrow">انتخاب‌های منتخب</span>
+          <h2>
+            مناسب چه کسی می‌خرید؟
+          </h2>
+        </div>
+        <div class="nv-tabs" role="tablist" aria-label="گروه کاربری">
+          {% if men_products %}<button type="button" class="nv-tab active" role="tab" data-tab="men" aria-selected="true">مردانه</button>{% endif %} {% if women_products %}<button type="button" class="nv-tab" role="tab" data-tab="women" aria-selected="false">زنانه</button>{% endif %} {% if kids_products %}<button type="button" class="nv-tab" role="tab" data-tab="kids" aria-selected="false">بچگانه</button>{% endif %}
+        </div>
+      </div>
+      {% if men_products %}
+        <div class="nv-panel" data-panel="men" role="tabpanel">
+          <div class="nv-grid">
+            {% for product in men_products %}
+              {% include 'shop/_product_card.html' %}
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %} {% if women_products %}
+        <div class="nv-panel" data-panel="women" role="tabpanel">
+          <div class="nv-grid">
+            {% for product in women_products %}
+              {% include 'shop/_product_card.html' %}
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %} {% if kids_products %}
+        <div class="nv-panel" data-panel="kids" role="tabpanel">
+          <div class="nv-grid">
+            {% for product in kids_products %}
+              {% include 'shop/_product_card.html' %}
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </section>
+  {% endif %} {# ---------- size guide ---------- #}
+  <section class="nv-section">
+    <div class="container">
+      <div class="nv-sec-head">
+        <div>
+          <span class="nv-eyebrow">راهنمای خرید</span>
+          <h2>
+            سایز مناسب را در ۳ قدم پیدا کنید
+          </h2>
+        </div>
+      </div>
+      <ol class="nv-steps">
+        <li>
+          <span class="n">۱</span><b>پا را اندازه بگیرید</b>
+          <p>
+            عصر که پا کمی ورم دارد، پا را روی کاغذ بگذارید و فاصله پاشنه تا بلندترین انگشت را بر حسب سانتی‌متر اندازه بگیرید.
+          </p>
+        </li>
+        <li>
+          <span class="n">۲</span><b>نیم تا یک سانت اضافه کنید</b>
+          <p>
+            برای راحتی حرکت انگشتان، نیم تا یک سانتی‌متر به عدد اضافه کنید؛ برای رانینگ و تمرین، به‌ویژه بهتر است سایز کمی راحت‌تر انتخاب شود.
+          </p>
+        </li>
+        <li>
+          <span class="n">۳</span><b>سایز موجود را انتخاب کنید</b>
+          <p>
+            در صفحه هر محصول فقط سایزهای موجود فعال هستند. اگر سایزتان تمام شده بود، می‌توانید اطلاع از موجود شدن را فعال کنید.
+          </p>
+        </li>
+      </ol>
+    </div>
+  </section>
+  {# ---------- budget picks ---------- #} {# ---------- new arrivals ---------- #} {% if Products %}
+  <section class="nv-section">
+    <div class="container" data-rail>
+      <div class="nv-sec-head">
+        <div>
+          <span class="nv-eyebrow">تازه وارد شده</span>
+          <h2>
+            تازه‌رسیده‌ها
+          </h2>
+        </div>
+        <a class="more" href="{% url 'website:products' %}?sort=newest">مشاهده همه <i class="fa-solid fa-arrow-left"></i></a>
+      </div>
+      <div class="nv-grid">
+        {% for product in Products %}
+          {% include 'shop/_product_card.html' %}
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+  {% endif %} {# ---------- product lines ---------- #} {% if brands %}
+  <section class="nv-section">
+    <div class="container">
+      <div class="nv-sec-head">
+        <div>
+          <span class="nv-eyebrow">خط تولیدها</span>
+          <h2>
+            برندها و سری‌ها
+          </h2>
+        </div>
+      </div>
+      <div class="nv-brands">
+        {% for b in brands %}<a class="nv-brand-chip" href="{% url 'website:brand' brand=b.brand %}">{{ b.brand }}<small>{{ b.total|fa_digits }}</small></a>{% endfor %}
+      </div>
+    </div>
+  </section>
+  {% endif %} {# ---------- FAQ ---------- #}
+  <section class="nv-section">
+    <div class="container">
+      <div class="nv-sec-head">
+        <div>
+          <span class="nv-eyebrow">پاسخ سریع</span>
+          <h2>
+            پرسش‌های پرتکرار
+          </h2>
+        </div>
+        <a class="more" href="{% url 'website:info' slug='faq' %}">همه سوالات <i class="fa-solid fa-arrow-left"></i></a>
+      </div>
+      <div class="nv-faq">
+        <details><summary>هزینه ارسال چگونه محاسبه می‌شود؟</summary>
+        <p>
+          هزینه ارسال بر اساس شهر مقصد است و پیش از نهایی‌کردن سفارش در مرحله ثبت سفارش نمایش داده می‌شود. جزئیات در صفحه <a href="{% url 'website:info' slug='shipping' %}">روش‌های ارسال</a> آمده است.
+        </p>
+        </details> <details><summary>اگر سایز انتخابی مناسب نبود چه کنم؟</summary>
+        <p>
+          شرایط بازگشت و تعویض در صفحه <a href="{% url 'website:info' slug='returns' %}">شرایط بازگشت</a> توضیح داده شده است. برای راهنمایی بیشتر می‌توانید با پشتیبانی تماس بگیرید.
+        </p>
+        </details> <details><summary>سایز موردنظرم ناموجود است، چه کنم؟</summary>
+        <p>
+          پس از ورود به حساب، در صفحه همان محصول می‌توانید برای رنگ و سایز ناموجود «اطلاع بده» را بزنید تا با موجود شدن، اعلان بگیرید.
+        </p>
+        </details> <details><summary>سفارشم را از کجا پیگیری کنم؟</summary>
+        <p>
+          پس از ورود به حساب کاربری، در بخش <a href="{% if user.is_authenticated %}{% url 'website:order_list' %}{% else %}{% url 'account:login' %}{% endif %}">سفارش‌های من</a> وضعیت سفارش و کد رهگیری را می‌بینید.
+        </p>
+        </details> <details><summary>چطور بین چند مدل مقایسه کنم؟</summary>
+        <p>
+          در صفحه هر محصول روی «مقایسه کالا» بزنید و مشخصات را کنار هم ببینید؛ از <a href="{% url 'website:compare' %}">صفحه مقایسه</a> هم می‌توانید استفاده کنید.
+        </p>
+        </details>
+      </div>
+    </div>
+  </section>
+  {# ---------- trust strip + join ---------- #}
+  <section class="nv-section">
+    <div class="container">
+      <div class="nv-trust2">
+        <div class="item">
+          <i class="fa-solid fa-headset"></i>
+          <p>
+            <b>پشتیبانی سفارش</b><span>پیگیری با شماره سفارش</span>
+          </p>
+        </div>
+        <div class="item">
+          <i class="fa-solid fa-shield-halved"></i>
+          <p>
+            <b>مشخصات شفاف</b><span>اطلاعات کامل در صفحه هر کالا</span>
+          </p>
+        </div>
+        <div class="item">
+          <i class="fa-solid fa-truck-fast"></i>
+          <p>
+            <b>ارسال بر اساس مقصد</b><span>هزینه در مرحله ثبت سفارش نمایش داده می‌شود</span>
+          </p>
+        </div>
+        <div class="item">
+          <i class="fa-solid fa-rotate-left"></i>
+          <p>
+            <b>بازگشت کالا</b><span>طبق شرایط اعلام‌شده</span>
+          </p>
+        </div>
+        <a class="join" href="{% if user.is_authenticated %}{% url 'website:notifications' %}{% else %}{% url 'account:signup' %}{% endif %}"><i class="fa-regular fa-envelope"></i>
+        <p>
+          <b>{% if user.is_authenticated %}اعلان‌های من{% else %}عضویت در NOVA{% endif %}</b><span>اطلاع از موجود شدن کفش‌های مورد علاقه</span>
+        </p>
+        </a>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}{{ page_title }} | NOVA{% endblock %}
+{% block meta_description %}{{ page_body }}{% endblock %}
+{% block content %}
+<div class="container page-shell info-hub">
+  <header class="info-hero">
+    <span class="info-eyebrow">اطلاعات مشتریان NOVA</span>
+    <h1>{{ page_title }}</h1>
+    <p>{{ page_body }}</p>
+  </header>
+
+  {% if page_slug == 'shipping' %}
+    <section class="info-panel info-shipping-grid">
+      <article><span>شهرهای نزدیک قم</span><strong>{{ shipping_near_fee|fa_intcomma }} تومان</strong><small>قم، تهران، ساوه، اراک، کاشان و کرج</small></article>
+      <article><span>شهرهای دور</span><strong>{{ shipping_far_fee|fa_intcomma }} تومان</strong><small>برای نمونه، یزد حدود ۴۹۰ کیلومتر جاده‌ای با قم فاصله دارد.</small></article>
+      <p class="info-notice">این مبالغ برآورد ساده فروشگاه‌اند، نه استعلام لحظه‌ای شرکت حمل‌ونقل. مبلغ قطعی به وزن بسته، نوع سرویس و تعرفه روز وابسته است.</p>
+    </section>
+  {% elif page_slug == 'returns' %}
+    <section class="info-panel">
+      <h2>پیش از ثبت درخواست</h2>
+      <ul><li>شماره سفارش و دلیل درخواست را آماده کنید.</li><li>تا زمان هماهنگی پشتیبانی، کالا را به نشانی تأییدنشده ارسال نکنید.</li><li>وضعیت کالا، جعبه و لوازم همراه را حفظ کنید.</li></ul>
+      <p class="info-notice">مهلت و شرایط نهایی مرجوعی باید پیش از خرید از پشتیبانی تأیید شود؛ در حال حاضر سیاست زمان‌بندی مشخصی در این صفحه اعلام نشده است.</p>
+    </section>
+  {% elif page_slug == 'faq' %}
+    <section class="info-panel">
+      <div class="info-faq-list">
+        <details class="info-faq-item"><summary>چطور سفارشم را پیگیری کنم؟</summary><p>وارد حساب کاربری شوید و بخش «سفارش‌های من» را باز کنید.</p></details>
+        <details class="info-faq-item"><summary>هزینه ارسال چطور محاسبه می‌شود؟</summary><p>بر اساس شهر مقصد محاسبه می‌شود؛ نرخ نزدیک و دور در مرحله ثبت سفارش نمایش داده می‌شود.</p></details>
+        <details class="info-faq-item"><summary>آیا مدل مرجع برند یعنی کالا موجود است؟</summary><p>خیر. فهرست مدل‌های مرجع فقط برای شناسایی نام مدل است و موجودی یا اصالت کالای فروشگاه را اثبات نمی‌کند.</p></details>
+        <details class="info-faq-item"><summary>چطور درباره سایز یا محصول سؤال بپرسم؟</summary><p>در صفحه «ارتباط با پشتیبانی» پیام خود را همراه نام کالا و سایز موردنظر ثبت کنید.</p></details>
+      </div>
+    </section>
+  {% elif page_slug == 'trust' %}
+    <section class="info-panel">
+      <h2>چه اطلاعاتی را باید بررسی کنید؟</h2>
+      <ul><li>تصویر باید با مدل و رنگ کالای فروشی یکسان باشد.</li><li>قیمت و موجودی باید پیش از سفارش به‌روز شده باشند.</li><li>ادعای اصالت فقط با مدرک قابل بررسی قابل طرح است.</li><li>نام یک مدل در فهرست برندها به معنی تأیید اصالت کالای موجود نیست.</li></ul>
+    </section>
+  {% endif %}
+
+  <nav class="info-links" aria-label="پیوندهای مرتبط">
+    <a href="{% url 'website:info' slug='about' %}">درباره ما</a>
+    <a href="{% url 'website:info' slug='shipping' %}">ارسال</a>
+    <a href="{% url 'website:info' slug='returns' %}">مرجوعی</a>
+    <a href="{% url 'website:info' slug='faq' %}">سؤالات متداول</a>
+    <a href="{% url 'website:contact' %}">ارتباط با پشتیبانی</a>
+  </nav>
+</div>
+{% endblock %}

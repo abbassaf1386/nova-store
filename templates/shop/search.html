@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+{% load static humanize iranian %}
+{% block title %}{% if query %}جستجوی {{ query }}{% else %}فروشگاه{% endif %} | NOVA{% endblock %} {% block meta_description %}جستجو و فیلتر کفش‌های NOVA بر اساس برند، سایز، رنگ، قیمت و موجودی.{% endblock %} {% block content %}
+<div class="container catalog-page">
+  {% include 'shop/_category_bar.html' %}
+  <header class="cat-head">
+    <nav class="breadcrumbs" aria-label="مسیر">
+      <a href="{% url 'index' %}">خانه</a><i class="fa-solid fa-chevron-left"></i><a href="{% url 'website:products' %}">محصولات</a>{% if query %}<i class="fa-solid fa-chevron-left"></i><span>نتایج جستجو</span>{% endif %}
+    </nav>
+    <div class="cat-titlebar">
+      <h1>
+        {% if query %}نتایج «{{ query }}»{% else %}فروشگاه{% endif %} <span class="cat-count"><b>{{ result_count|fa_digits }}</b> کالا</span>
+      </h1>
+      <form method="get" class="cat-sort" id="sort-form">
+        {% for k in request.GET.keys %}{% if k != 'sort' and k != 'page' %}{% for v in request.GET|dict_getlist:k %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}{% endif %}{% endfor %} <label for="sort-select">مرتب‌سازی بر اساس:</label> <select id="sort-select" name="sort" onchange="this.form.submit()">
+        <option value="popular" {% if sort == 'popular' %}selected{% endif %}>
+        محبوبیت
+      </option>
+      <option value="newest" {% if sort == 'newest' %}selected{% endif %}>
+      جدیدترین
+    </option>
+    <option value="rating" {% if sort == 'rating' %}selected{% endif %}>
+    بالاترین امتیاز
+  </option>
+  <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>
+  ارزان‌ترین
+</option>
+<option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>
+گران‌ترین
+</option>
+<option value="name" {% if sort == 'name' %}selected{% endif %}>
+الفبایی
+</option>
+</select>
+</form>
+</div>
+</header>
+<div class="cat-layout">
+  <div class="flt-backdrop" id="flt-backdrop" hidden>
+  </div>
+  <aside class="flt" id="flt" aria-label="فیلترها">
+    <form method="get" id="flt-form">
+      {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %} <input type="hidden" name="sort" value="{{ sort }}">
+      <div class="flt-top">
+        <b><i class="fa-solid fa-sliders"></i> فیلترها</b> <a href="{% url 'website:search' %}{% if query %}?q={{ query|urlencode }}{% endif %}" class="flt-clear">پاک کردن همه</a> <button type="button" class="flt-x" id="flt-close" aria-label="بستن"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <details class="flt-group" open> <summary>فیلتر قیمت</summary> {% with low=price_range.low|default:0|stringformat:"d" high=price_range.high|default:0|stringformat:"d" %}
+      <div class="flt-slider" data-flt-slider data-low="{{ low }}" data-high="{{ high }}">
+        <div class="flt-rail">
+          <span class="flt-fill"></span>
+        </div>
+        <input type="range" class="flt-range" data-role="min" min="{{ low }}" max="{{ high }}" value="{% if min_price %}{{ min_price }}{% else %}{{ low }}{% endif %}" aria-label="حداقل قیمت"> <input type="range" class="flt-range" data-role="max" min="{{ low }}" max="{{ high }}" value="{% if max_price %}{{ max_price }}{% else %}{{ high }}{% endif %}" aria-label="حداکثر قیمت">
+      </div>
+      <p class="flt-range-label">
+        <span data-flt-label></span> تومان
+      </p>
+    {% endwith %}
+    <div class="flt-price">
+      <label><span>از</span><input name="min" value="{{ min_price }}" inputmode="numeric" placeholder="{{ price_range.low|default:0|floatformat:0 }}" data-money></label> <label><span>تا</span><input name="max" value="{{ max_price }}" inputmode="numeric" placeholder="{{ price_range.high|default:0|floatformat:0 }}" data-money></label>
+    </div>
+    </details> {% if brand_facets %} <details class="flt-group" open> <summary>برند</summary> {% if brand_facets|length > 8 %}<input type="search" class="flt-find" placeholder="جستجوی برند…" data-filter-list="#brand-list" aria-label="جستجوی برند">{% endif %}
+    <ul class="flt-list" id="brand-list">
+      {% for b in brand_facets %}
+        <li>
+          <label class="flt-check"><input type="checkbox" name="brand" value="{{ b.brand }}" {% if b.brand in brands_sel %}checked{% endif %}><span class="txt">{{ b.brand }}</span><small>{{ b.n|fa_digits }}</small><span class="box"></span></label>
+        </li>
+      {% endfor %}
+    </ul>
+    </details> {% endif %} {% if size_facets %} <details class="flt-group" open> <summary>سایز</summary>
+    <div class="flt-sizes">
+      {% for z in size_facets %}<label class="size"><input type="checkbox" name="size" value="{{ z }}" {% if z in sizes_sel %}checked{% endif %}><span>{{ z|fa_digits }}</span></label>{% endfor %}
+    </div>
+    </details> {% endif %} {% if color_facets %} <details class="flt-group" open> <summary>رنگ</summary>
+    <ul class="flt-colors">
+      {% for c in color_facets %}
+        <li>
+          <label class="swatch" title="{{ c.color }} ({{ c.n|fa_digits }})"><input type="checkbox" name="color" value="{{ c.color }}" {% if c.color in colors_sel %}checked{% endif %}><span class="dot" style="--sw:{{ c.color|color_hex }}"></span><span class="sr-only">{{ c.color }}</span></label>
+        </li>
+      {% endfor %}
+    </ul>
+    </details> {% endif %} <details class="flt-group"> <summary>مناسب برای</summary>
+    <div class="flt-pills">
+      {% for key, label in gender_facets %}<label class="pill"><input type="checkbox" name="gender" value="{{ key }}" {% if key in genders_sel %}checked{% endif %}><span>{{ label }}</span></label>{% endfor %}
+    </div>
+    </details> <details class="flt-group"> <summary>موجودی و تخفیف</summary> <label class="flt-switch"><input type="checkbox" name="in_stock" value="1" {% if in_stock %}checked{% endif %}><span class="track"></span> فقط کالاهای موجود</label> <label class="flt-switch"><input type="checkbox" name="on_sale" value="1" {% if on_sale %}checked{% endif %}><span class="track"></span> فقط تخفیف‌دار</label> </details> <details class="flt-group"> <summary>دسته‌بندی</summary>
+    <ul class="flt-list">
+      {% for cat in categories %}
+        <li>
+          <label class="flt-check"><input type="checkbox" name="category" value="{{ cat.id }}" {% if cat.id in cats_sel %}checked{% endif %}><span class="txt">{{ cat.name }}</span><span class="box"></span></label>
+        </li>
+      {% endfor %}
+    </ul>
+    </details>
+    <div class="flt-apply">
+      <button class="btn btn-primary" type="submit">نمایش {{ result_count|fa_digits }} کالا</button>
+    </div>
+  </form>
+</aside>
+<section class="cat-main" aria-live="polite">
+  <div class="cat-bar">
+    <button type="button" class="flt-open" id="flt-open"><i class="fa-solid fa-sliders"></i> فیلترها{% if active_chips %} <b>{{ active_chips|length|fa_digits }}</b>{% endif %}</button>
+  </div>
+  {% if active_chips %}
+    <div class="cat-chips" role="list">
+      {% for chip in active_chips %}<a role="listitem" class="achip" href="{{ chip.url }}">{{ chip.label }} <i class="fa-solid fa-xmark"></i></a>{% endfor %} <a class="achip-clear" href="{% url 'website:search' %}">حذف همه</a>
+    </div>
+  {% endif %}
+  <div class="nv-grid">
+    {% for product in Products %}
+      {% include 'shop/_product_card.html' %}
+    {% empty %}
+      <div class="cat-empty">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <h2>
+          محصولی پیدا نشد
+        </h2>
+        <p>
+          یکی از فیلترها را بردارید یا عبارت دیگری جستجو کنید.
+        </p>
+        <a class="btn btn-primary" href="{% url 'website:search' %}">حذف همه فیلترها</a>
+      </div>
+    {% endfor %}
+  </div>
+  {% if page_obj and page_obj.paginator.num_pages > 1 %}
+    <nav class="pagination" aria-label="صفحه‌بندی">
+      {% if page_obj.has_previous %}<a href="?{{ base_qs }}{% if base_qs %}&{% endif %}page={{ page_obj.previous_page_number }}" rel="prev">قبلی</a>{% endif %} {% for n in page_obj.paginator.page_range %}{% if n == page_obj.number %}<span class="current" aria-current="page">{{ n|fa_digits }}</span>{% elif n >= page_obj.number|add:'-2' and n <= page_obj.number|add:'2' %}<a href="?{{ base_qs }}{% if base_qs %}&{% endif %}page={{ n }}">{{ n|fa_digits }}</a>{% endif %}{% endfor %} {% if page_obj.has_next %}<a href="?{{ base_qs }}{% if base_qs %}&{% endif %}page={{ page_obj.next_page_number }}" rel="next">بعدی</a>{% endif %}
+    </nav>
+  {% endif %}
+</section>
+</div>
+</div>
+<script src="{% static 'js/filters.js' %}" defer></script>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% load iranian %}
+{% block robots %}noindex, nofollow{% endblock %}
+{% block title %}سفارش‌های من | NOVA{% endblock %}
+{% block content %}
+<div class="container page-shell">
+  <div class="page-heading">
+    <span>حساب کاربری</span>
+    <h1>سفارش‌های من</h1>
+    <p>وضعیت، مبلغ و مسیر سفارش‌ها را از همین‌جا پیگیری کن.</p>
+  </div>
+  {% if orders %}
+  <div class="orders-list">
+    {% for o in orders %}
+    <article class="order-card">
+      <div class="order-card-top">
+        <span><b>سفارش #{{ o.id }}</b> • {{ o.ordered_at|jalali }}</span>
+        <span>{{ o.get_payment_status_display }}</span>
+      </div>
+      {% for line in o.items.all %}
+      <div class="order-card-body">
+        <div class="order-line-image">
+          {% if line.product %}
+          <a href="{% url 'website:product' pid=line.product.id %}"><img src="{{ line.product.display_image_url }}" alt="{{ line.product_name }}"></a>
+          {% else %}
+          <span class="order-placeholder"><i class="fa-solid fa-shoe-prints"></i></span>
+          {% endif %}
+        </div>
+        <div class="order-line-info">
+          <h2>{% if line.product %}<a href="{% url 'website:product' pid=line.product.id %}">{{ line.product_name }}</a>{% else %}{{ line.product_name }}{% endif %}</h2>
+          {% if line.color or line.size %}
+          <p>{% if line.color %}رنگ {{ line.color }}{% endif %}{% if line.color and line.size %} • {% endif %}{% if line.size %}سایز {{ line.size }}{% endif %}</p>
+          {% endif %}
+          <p>تعداد: {{ line.quantity }} • قیمت واحد: {{ line.unit_price|fa_intcomma }} تومان</p>
+        </div>
+        <b class="order-line-total">{{ line.line_total|fa_intcomma }} تومان</b>
+      </div>
+      {% endfor %}
+      <div class="order-total-row">
+        <span>هزینه ارسال</span><b>{{ o.shipping_cost|fa_intcomma }} تومان</b>
+        <span>مبلغ نهایی</span><b>{{ o.total_amount|fa_intcomma }} تومان</b>
+      </div>
+      <div class="order-status">
+        <span class="status-{{ o.status }}"><i class="fa-solid fa-circle-check"></i> {{ o.get_status_display }}</span>
+        <span>
+          {% if o.tracking_code %}کد پیگیری: <b>{{ o.tracking_code }}</b>
+          {% elif o.status == 'delivered' %}سفارش تحویل داده شده است
+          {% elif o.status == 'shipped' %}سفارش در مسیر ارسال است
+          {% elif o.status == 'processing' %}سفارش در حال آماده‌سازی است
+          {% elif o.status == 'cancelled' %}این سفارش لغو شده است
+          {% elif o.can_pay %}منتظر پرداخت شماست؛ سفارش پرداخت‌نشده پس از مدتی خودکار لغو می‌شود
+          {% else %}سفارش ثبت شده و در انتظار بررسی است{% endif %}
+        </span>
+      </div>
+      <div class="order-actions">
+        {% for rr in o.return_requests.all %}
+        <p class="return-status">درخواست مرجوعی: <b>{{ rr.get_status_display }}</b>{% if rr.refund_amount %} · مبلغ بازپرداخت: {{ rr.refund_amount|fa_intcomma }} تومان{% endif %}</p>
+        {% endfor %}
+        {% if o.can_pay %}
+        <form method="post" action="{% url 'website:order_pay' order_id=o.id %}">{% csrf_token %}
+          <button class="btn btn-primary" type="submit"><i class="fa-solid fa-credit-card"></i> پرداخت آنلاین</button>
+        </form>
+        {% endif %}
+        <a class="btn btn-secondary" href="{% url 'website:invoice' order_id=o.id %}">مشاهده فاکتور</a>
+        {% if o.can_request_return %}
+        <form method="post" action="{% url 'website:request_return' order_id=o.id %}">{% csrf_token %}
+          <input name="reason" required minlength="10" placeholder="دلیل درخواست مرجوعی">
+          <button class="btn btn-secondary" type="submit">درخواست مرجوعی</button>
+        </form>
+        {% endif %}
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-cart">
+    <i class="fa-solid fa-box-open"></i>
+    <h2>هنوز سفارشی نداری</h2>
+    <p>محصول موردنظرت را انتخاب کن و اولین سفارشت را ثبت کن.</p>
+    <a class="btn btn-primary" href="{% url 'index' %}#products">شروع خرید</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

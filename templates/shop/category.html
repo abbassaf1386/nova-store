@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}{{ category_obj.name }} | NOVA{% endblock %} {% block content %}
+<section class="section category-page">
+  <div class="container">
+    {% include 'shop/_category_bar.html' %}
+    <div class="breadcrumbs">
+      <a href="{% url 'index' %}">خانه</a><i class="fa-solid fa-chevron-left"></i><span>{{ category_obj.name }}</span>
+    </div>
+    <div class="category-header">
+      <div>
+        <span class="section-kicker">دسته‌بندی محصولات</span>
+        <h1>
+          {{ category_obj.name }}
+        </h1>
+        <p>
+          {{ products|length }} محصول در این دسته‌بندی
+        </p>
+      </div>
+      <a href="{% url 'website:search' %}" class="btn btn-light"><i class="fa-solid fa-magnifying-glass"></i> جستجو</a>
+    </div>
+    <div class="category-layout">
+      <aside class="filter-card">
+        <b>دسته‌بندی‌ها</b>
+        <div class="filter-links">
+          {% for cat in categories %}<a href="{% url 'website:category' cat_name=cat.name %}">{{ cat.name }}</a>{% endfor %}
+        </div>
+      </aside>
+      <div class="nv-grid">
+        {% for product in products %}
+          {% include 'shop/_product_card.html' %}
+        {% empty %}
+          <div class="empty-cart">
+            <i class="fa-solid fa-box-open"></i>
+            <h2>
+              محصولی در این دسته نیست
+            </h2>
+            <a class="btn btn-primary" href="{% url 'index' %}#products">مشاهده همه محصولات</a>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

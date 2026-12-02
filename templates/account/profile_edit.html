@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}پروفایل من | NOVA{% endblock %}{% block content %}
+<div class="container profile-page">
+  <div class="profile-hero">
+    <div class="profile-cover">
+    </div>
+    <div class="profile-main">
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}<label class="profile-avatar"><img id="profile-preview" src="{% if profile.image and profile.image.name != 'default_profile.png' %}{{ profile.image.url }}{% else %}{% static 'images/pic1.png' %}{% endif %}" alt="تصویر پروفایل"><span><i class="fa-solid fa-camera"></i></span><input type="file" name="image" id="id_image" accept="image/*"></label>
+        <div class="profile-identity">
+          <h1>
+            {{ user.get_full_name|default:user.username }}
+          </h1>
+          <p>
+            <i class="fa-regular fa-envelope"></i> {{ user.email }}
+          </p>
+          <span class="member-pill"><i class="fa-solid fa-circle-check"></i> عضو NOVA</span>
+        </div>
+        <div class="profile-save-actions">
+          <a class="btn btn-light" href="{% url 'account:view_profile' username=request.user.username %}">انصراف</a><button class="btn btn-primary profile-save" type="submit">ذخیره تغییرات</button>
+        </div>
+      </div>
+      <div class="profile-body">
+        <aside class="profile-nav">
+          <a class="active"><i class="fa-regular fa-user"></i> اطلاعات حساب</a><a href="{% url 'account:password_change' %}"><i class="fa-solid fa-key"></i> تغییر رمز عبور</a><a href="{% url 'website:order_list' %}"><i class="fa-solid fa-bag-shopping"></i> سفارش‌های من</a><a href="{% url 'website:wishlist_page' %}"><i class="fa-regular fa-heart"></i> علاقه‌مندی‌ها</a><button type="submit" form="logout-form"><i class="fa-solid fa-arrow-right-from-bracket"></i> خروج</button>
+        </aside>
+        <div class="profile-form">
+          <div class="profile-section-title">
+            <span>اطلاعات شخصی</span><small>اطلاعات حساب خود را مدیریت کنید</small>
+          </div>
+          <div class="profile-grid">
+            {% if user_form.non_field_errors %}
+              <div class="form-error form-wide">
+                {{ user_form.non_field_errors }}
+              </div>
+              {% endif %}{% if form.non_field_errors %}
+              <div class="form-error form-wide">
+                {{ form.non_field_errors }}
+              </div>
+              {% endif %}{% for field in user_form %}<label for="{{ field.id_for_label }}">{{ field.label }}{{ field }}{% if field.help_text %}<small class="field-help">{{ field.help_text }}</small>{% endif %}{% for error in field.errors %}<small class="form-error">{{ error }}</small>{% endfor %}</label>{% endfor %}{% for field in form %}{% if field.name != 'image' %}<label for="{{ field.id_for_label }}">{{ field.label }}{{ field }}{% if field.help_text %}<small class="field-help">{{ field.help_text }}</small>{% endif %}{% for error in field.errors %}<small class="form-error">{{ error }}</small>{% endfor %}</label>{% endif %}{% endfor %}{% for error in form.image.errors %}<small class="form-error form-wide">{{ error }}</small>{% endfor %}
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+  <form id="logout-form" method="post" action="{% url 'account:logout' %}" hidden>
+    {% csrf_token %}
+  </form>
+  <script>document.getElementById('id_image')?.addEventListener('change',e=>{const f=e.target.files[0];if(f){const r=new FileReader();r.onload=x=>document.getElementById('profile-preview').src=x.target.result;r.readAsDataURL(f)}})</script>
+  {% endblock %} {% block extra_js %}}
+  <script>
+document.addEventListener('DOMContentLoaded', function () {
+  const field = document.querySelector('.jalali-date-input');
+  if (!field) return;
+  field.addEventListener('input', function () {
+    let value = this.value.replace(/[۰-۹٠-٩]/g, function (digit) {
+      return '۰۱۲۳۴۵۶۷۸۹'.indexOf(digit) >= 0
+        ? String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit))
+        : String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit));
+    }).replace(/[^0-9]/g, '').slice(0, 8);
+    if (value.length > 6) value = value.slice(0, 4) + '/' + value.slice(4, 6) + '/' + value.slice(6);
+    else if (value
+{{ block.super }.length > 4) value = value.slice(0, 4) + '/' + value.slice(4);
+    this.value = value;
+  });
+});
+</script>
+{% endblock %}

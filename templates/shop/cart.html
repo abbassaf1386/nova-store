@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% load humanize iranian %}
+{% block title %}سبد خرید | NOVA{% endblock %} {% block content %}
+<div class="container page-shell">
+  <div class="page-heading">
+    <span>ثبت سفارش</span>
+    <h1>
+      سبد خرید
+    </h1>
+    <p>
+      محصولات انتخابی‌ات را بررسی کن و سپس برای ثبت سفارش ادامه بده.
+    </p>
+  </div>
+  {% if cart_items %}
+    <div class="cart-layout">
+      <section class="cart-list">
+        <div class="cart-list-head">
+          <b>سبد خرید شما</b><span>{{ cart_count }} کالا</span>
+        </div>
+        {% for item in cart_items %}
+          <article class="cart-item">
+            <a href="{% url 'website:product' pid=item.product.id %}" class="cart-image"><img src="{{ item.product.display_image_url }}" alt="{{ item.product.name }}"></a>
+            <div class="cart-item-info">
+              <span>{{ item.product.brand|default:"NOVA" }}</span>
+              <h2>
+                <a href="{% url 'website:product' pid=item.product.id %}">{{ item.product.name }}</a>
+              </h2>
+              {% if item.variant %}
+                <p>
+                  رنگ: <b>{{ item.variant.color }}</b> &nbsp; • &nbsp; سایز: <b>{{ item.variant.size }}</b>
+                </p>
+              {% endif %}
+              <p class="stock-ok">
+                <i class="fa-solid fa-circle-check"></i> موجود در انبار
+              </p>
+            </div>
+            <div class="cart-item-side">
+              <div class="cart-qty">
+                <form method="post" action="{% url 'website:cart_update' key=item.key %}">
+                  {% csrf_token %}<button name="quantity" value="{{ item.quantity|add:'-1' }}" aria-label="کم کردن">−</button><span>{{ item.quantity }}</span><button name="quantity" value="{{ item.quantity|add:'1' }}" aria-label="زیاد کردن">+</button>
+                </form>
+              </div>
+              <div class="cart-price">
+                <b>{{ item.line_total|fa_intcomma }}</b><small>تومان</small>
+              </div>
+              <form method="post" action="{% url 'website:cart_remove' key=item.key %}">
+                {% csrf_token %}<button class="remove-item"><i class="fa-regular fa-trash-can"></i> حذف</button>
+              </form>
+            </div>
+          </article>
+        {% endfor %}
+      </section>
+      <aside class="cart-summary">
+        <h2>
+          خلاصه سفارش
+        </h2>
+        <div>
+          <span>قیمت کالاها</span><b>{{ cart_total|fa_intcomma }} تومان</b>
+        </div>
+        <div>
+          <span>هزینه ارسال</span><b class="muted">در مرحله بعد</b>
+        </div>
+        <hr>
+        <div class="total">
+          <span>مبلغ قابل پرداخت</span><b>{{ cart_total|fa_intcomma }} تومان</b>
+        </div>
+        <a class="btn btn-primary checkout-btn" href="{% url 'website:checkout' %}">ادامه ثبت سفارش <i class="fa-solid fa-arrow-left"></i></a>
+        <div class="secure-note">
+          <i class="fa-solid fa-shield-halved"></i><span>در این نسخه پرداخت آنلاین فعال نیست؛ سفارش پس از ثبت در حساب کاربری قابل پیگیری است.</span>
+        </div>
+      </aside>
+    </div>
+  {% else %}
+    <div class="empty-cart">
+      <i class="fa-solid fa-cart-shopping"></i>
+      <h2>
+        سبد خریدت خالی است
+      </h2>
+      <p>
+        هنوز محصولی به سبدت اضافه نکرده‌ای.
+      </p>
+      <a class="btn btn-primary" href="{% url 'index' %}#products">شروع خرید</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

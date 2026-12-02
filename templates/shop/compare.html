@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}مقایسه هوشمند محصولات | NOVA{% endblock %} {% block content %}
+<section class="container compare-page">
+  <div class="compare-heading">
+    <span class="section-kicker">NOVA DECISION DESK</span>
+    <h1>
+      قبل از خرید، <b>کنار هم ببین.</b>
+    </h1>
+    <p>
+      قیمت، امتیاز، مشخصات، گارانتی و موجودی را در یک نگاه مقایسه کن؛ حداکثر ۴ محصول.
+    </p>
+    <a class="btn btn-primary" href="{% url 'website:search' %}"><i class="fa-solid fa-plus"></i> انتخاب محصول</a>
+  </div>
+  {% if compare_products %}
+    <div class="compare-table-wrap">
+      <table class="compare-table">
+        <thead>
+          <tr>
+            <th>
+              معیار
+            </th>
+            {% for product in compare_products %}
+              <th>
+                <div class="compare-product-head">
+                  <a href="{% url 'website:product' pid=product.id %}"><img src="{{ product.display_image_url }}" alt="{{ product.name }}"></a><a class="compare-name" href="{% url 'website:product' pid=product.id %}">{{ product.name }}</a><strong>{{ product.price|fa_intcomma }} <small>تومان</small></strong>
+                  <form method="post" action="{% url 'website:compare_toggle' pid=product.id %}">
+                    {% csrf_token %}<input type="hidden" name="action" value="remove"><button class="compare-remove" type="submit"><i class="fa-solid fa-xmark"></i> حذف</button>
+                  </form>
+                </div>
+              </th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>
+              برند
+            </th>
+            {% for p in compare_products %}
+              <td>
+                {{ p.brand|default:'ثبت نشده' }}
+              </td>
+            {% endfor %}
+          </tr>
+          <tr>
+            <th>
+              دسته‌بندی
+            </th>
+            {% for p in compare_products %}
+              <td>
+                {{ p.compare_categories }}
+              </td>
+            {% endfor %}
+          </tr>
+          <tr>
+            <th>
+              امتیاز کاربران
+            </th>
+            {% for p in compare_products %}
+              <td>
+                <span class="compare-rating"><i class="fa-solid fa-star"></i> {{ p.compare_rating|default:'0' }} از ۵</span>
+              </td>
+            {% endfor %}
+          </tr>
+          <tr>
+            <th>
+              گارانتی
+            </th>
+            {% for p in compare_products %}
+              <td>
+                {{ p.warranty|default:'ثبت نشده' }}
+              </td>
+            {% endfor %}
+          </tr>
+          <tr>
+            <th>
+              تنوع‌های ثبت‌شده
+            </th>
+            {% for p in compare_products %}
+              <td>
+                <b>{{ p.compare_variant_count }}</b> ترکیب فعال
+              </td>
+            {% endfor %}
+          </tr>
+          <tr>
+            <th>
+              سایزبندی
+            </th>
+            {% for p in compare_products %}
+              <td>
+                {% for size in p.compare_sizes %}<span class="compare-chip">{{ size }}</span>{% empty %}ثبت نشده{% endfor %}
+              </td>
+            {% endfor %}
+          </tr>
+          <tr>
+            <th>
+              رنگ‌بندی
+            </th>
+            {% for p in compare_products %}
+              <td>
+                {% for color in p.compare_colors %}<span class="compare-chip">{{ color }}</span>{% empty %}ثبت نشده{% endfor %}
+              </td>
+            {% endfor %}
+          </tr>
+          <tr>
+            <th>
+              موجودی تنوع‌ها
+            </th>
+            {% for p in compare_products %}
+              <td>
+                {% if p.compare_stock == None %}تنوع ثبت نشده{% elif p.compare_stock > 0 %}<span class="compare-in-stock">موجود · {{ p.compare_stock }} عدد</span>{% else %}<span class="compare-out-stock">فعلاً ناموجود</span>{% endif %}
+              </td>
+            {% endfor %}
+          </tr>
+          <tr>
+            <th>
+              مشخصات فنی
+            </th>
+            {% for p in compare_products %}
+              <td>
+                {% if p.specifications %}
+                  <ul class="compare-specs">
+                    {% for key,value in p.specifications.items %}
+                      <li>
+                        <b>{{ key }}:</b> {{ value }}
+                      </li>
+                    {% endfor %}
+                  </ul>
+                  {% else %}مشخصاتی ثبت نشده{% endif %}
+                </td>
+              {% endfor %}
+            </tr>
+            <tr>
+              <th>
+                توضیحات
+              </th>
+              {% for p in compare_products %}
+                <td class="compare-description">
+                  {{ p.descriptions|truncatechars:180 }}
+                </td>
+              {% endfor %}
+            </tr>
+            <tr>
+              <th>
+                تصمیم نهایی
+              </th>
+              {% for p in compare_products %}
+                <td>
+                  <a class="btn btn-primary compare-buy" href="{% url 'website:product' pid=p.id %}">مشاهده و خرید</a>
+                </td>
+              {% endfor %}
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="fit-empty compare-empty">
+        <i class="fa-solid fa-scale-balanced"></i><b>میز مقایسه هنوز خالی است</b>
+        <p>
+          از صفحه محصول یا پیشنهادهای FitMatch، کالاها را اضافه کن تا تفاوت‌ها روشن شود.
+        </p>
+        <a class="btn btn-primary" href="{% url 'website:fit_finder' %}">شروع با FitMatch</a><a class="btn btn-light" href="{% url 'website:search' %}">همه محصولات</a>
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}

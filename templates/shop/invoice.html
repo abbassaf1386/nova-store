@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% load iranian %}
+{% block robots %}noindex, nofollow{% endblock %}
+{% block title %}فاکتور سفارش #{{ order.id }} | NOVA{% endblock %}
+{% block content %}
+<div class="container page-shell">
+  <section class="checkout-card invoice-card">
+    <div class="checkout-card-head">
+      <span class="section-kicker">NOVA STORE</span>
+      <h1>فاکتور فروش</h1>
+      <p>شماره سفارش: #{{ order.id|fa_digits }} · {{ order.ordered_at|jalali }}</p>
+    </div>
+    <p><b>خریدار:</b> {{ order.customer_name }} · {{ order.phone_number }}</p>
+    <p><b>مقصد:</b> {{ order.shipping_city }} — {{ order.shipping_address }}</p>
+    <div class="ops-table-wrap">
+      <table class="ops-table">
+        <thead><tr><th>شرح کالا</th><th>تعداد</th><th>قیمت واحد</th><th>جمع</th></tr></thead>
+        <tbody>
+          {% for line in order.items.all %}
+          <tr>
+            <td>{{ line.product_name }}{% if line.color %} — {{ line.color }}{% endif %}{% if line.size %} / {{ line.size }}{% endif %}</td>
+            <td>{{ line.quantity|fa_digits }}</td>
+            <td>{{ line.unit_price|fa_intcomma }}</td>
+            <td>{{ line.line_total|fa_intcomma }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="checkout-summary-row"><span>ارسال</span><b>{{ order.shipping_cost|fa_intcomma }} تومان</b></div>
+    <div class="checkout-summary-row final"><span>مبلغ نهایی</span><b>{{ order.total_amount|fa_intcomma }} تومان</b></div>
+    <p>وضعیت پرداخت: {{ order.get_payment_status_display }}</p>
+    {% for payment in order.payments.all %}{% if payment.status == 'paid' and payment.ref_id %}
+    <p>کد پیگیری بانکی: <b dir="ltr">{{ payment.ref_id }}</b></p>
+    {% endif %}{% endfor %}
+    <button class="btn btn-primary" onclick="window.print()">چاپ فاکتور</button>
+  </section>
+</div>
+{% endblock %}

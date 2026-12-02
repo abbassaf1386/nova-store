@@ -1,0 +1,187 @@
+{% extends 'dashboard/ops_base.html' %}
+{% block top_actions %}<a class="ops-btn light" href="{% url 'website:ops_orders' %}"><i class="fa-solid fa-receipt"></i> همه سفارش‌ها</a>{% endblock %} {% block ops_content %}
+<div class="ops-grid c4">
+  <article class="ops-card ops-kpi">
+    <span class="ico tone-green"><i class="fa-solid fa-sack-dollar"></i></span>
+    <div>
+      <span>فروش امروز</span><strong>{{ revenue_today|floatformat:0|fa_intcomma }} <small>تومان</small></strong><small>{{ orders_today|fa_intcomma }} سفارش امروز</small>
+    </div>
+  </article>
+  <article class="ops-card ops-kpi">
+    <span class="ico tone-blue"><i class="fa-solid fa-calendar-days"></i></span>
+    <div>
+      <span>فروش این ماه</span><strong>{{ revenue_month|floatformat:0|fa_intcomma }} <small>تومان</small></strong><small>{{ orders_month|fa_intcomma }} سفارش از ابتدای ماه</small>
+    </div>
+  </article>
+  <article class="ops-card ops-kpi">
+    <span class="ico tone-violet"><i class="fa-solid fa-wallet"></i></span>
+    <div>
+      <span>درآمد پس از بازپرداخت</span><strong>{{ paid_revenue|floatformat:0|fa_intcomma }} <small>تومان</small></strong><small>سفارش‌های پرداخت‌شده و لغونشده</small>
+    </div>
+  </article>
+  <article class="ops-card ops-kpi">
+    <span class="ico tone-amber"><i class="fa-solid fa-users"></i></span>
+    <div>
+      <span>مشتریان</span><strong>{{ total_customers|fa_intcomma }}</strong><small>{{ new_customers_week|fa_intcomma }} مشتری جدید در ۷ روز اخیر</small>
+    </div>
+  </article>
+</div>
+<p class="sub" style="margin:8px 0">
+  توجه: سود بر اساس بهای تمام‌شده ذخیره‌شده برای هر محصول و هزینه‌های عملیاتی ثبت‌شده محاسبه می‌شود. خرید موجودی به‌عنوان دارایی انبار دوباره از سود کسر نمی‌شود.{% if profit_is_estimate %} <b>این سود تخمینی است؛ برای {{ products_missing_cost|fa_intcomma }} محصول فعال هنوز بهای تمام‌شده ثبت نشده است.</b>{% endif %}
+</p>
+<div class="ops-grid c4" style="margin-top:16px">
+  <article class="ops-card ops-kpi">
+    <span class="ico tone-blue"><i class="fa-solid fa-boxes-stacked"></i></span>
+    <div>
+      <span>بهای تمام‌شده کالاهای فروخته‌شده</span><strong>{{ cost_of_goods|floatformat:0|fa_intcomma }} <small>تومان</small></strong>
+    </div>
+  </article>
+  <article class="ops-card ops-kpi">
+    <span class="ico tone-amber"><i class="fa-solid fa-receipt"></i></span>
+    <div>
+      <span>هزینه‌های عملیاتی</span><strong>{{ business_expenses|floatformat:0|fa_intcomma }} <small>تومان</small></strong><small>هزینه‌های ثبت‌شده در گزارش مالی</small>
+    </div>
+  </article>
+  <article class="ops-card ops-kpi">
+    <span class="ico tone-green"><i class="fa-solid fa-chart-line"></i></span>
+    <div>
+      <span>سود ناخالص</span><strong>{{ gross_profit|floatformat:0|fa_intcomma }} <small>تومان</small></strong>
+    </div>
+  </article>
+  <article class="ops-card ops-kpi">
+    <span class="ico tone-violet"><i class="fa-solid fa-scale-balanced"></i></span>
+    <div>
+      <span>سود پس از هزینه‌های ثبت‌شده</span><strong>{{ net_profit|floatformat:0|fa_intcomma }} <small>تومان</small></strong><small>بر اساس بهای تمام‌شده ثبت‌شده</small>
+    </div>
+  </article>
+</div>
+<div class="ops-card" style="margin:0 0 16px">
+  <b>خرید موجودی ثبت‌شده (در سود دوباره کسر نمی‌شود):</b> {{ inventory_purchases|fa_intcomma }} تومان · <b>مرجوعی‌ها:</b> {{ total_returns|fa_intcomma }} درخواست · {{ pending_returns|fa_intcomma }} در انتظار بررسی · {{ refunded_returns|fa_intcomma }} بازپرداخت‌شده · <b>مبلغ بازپرداخت ثبت‌شده:</b> {{ refunded_amount|fa_intcomma }} تومان · <b>محصولات بدون بهای تمام‌شده:</b> {{ products_missing_cost|fa_intcomma }}
+</div>
+<div class="ops-grid c2">
+  <section class="ops-card">
+    <h2>
+      فروش ۷ روز اخیر
+    </h2>
+    <p class="sub">
+      درآمد پرداخت‌شده هر روز (تومان)
+    </p>
+    <div class="ops-chart">
+      {% for row in sales_series %}
+        <div class="col">
+          <b>{% if row.revenue %}{{ row.revenue|floatformat:0|fa_intcomma }}{% else %}—{% endif %}</b>
+          <div class="bar" style="height:{{ row.height }}%">
+          </div>
+          <small>{{ row.day|jalali }}</small>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+  <section class="ops-card">
+    <h2>
+      نیاز به اقدام
+    </h2>
+    <p class="sub">
+      مواردی که الان باید بررسی شوند
+    </p>
+    <a class="ops-alert" href="{% url 'website:ops_orders' %}?status=pending"><i class="tone-amber fa-solid fa-hourglass-half"></i>
+    <div>
+      <b>{{ pending_orders|fa_intcomma }} سفارش در انتظار بررسی</b><span>{{ processing_orders|fa_intcomma }} در حال پردازش · {{ shipped_orders|fa_intcomma }} تحویل پست</span>
+    </div>
+    </a> <a class="ops-alert" href="{% url 'website:ops_inventory' %}"><i class="tone-red fa-solid fa-box-open"></i>
+    <div>
+      <b>{{ out_variants_count|fa_intcomma }} ترکیب رنگ/سایز ناموجود</b><span>{{ low_variants_count|fa_intcomma }} مورد رو به اتمام</span>
+    </div>
+    </a>
+    <div class="ops-alert">
+      <i class="tone-amber fa-solid fa-rotate-left"></i>
+      <div>
+        <b>{{ pending_returns|fa_intcomma }} درخواست مرجوعی در انتظار بررسی</b><span>برای تعیین تکلیف، از بخش پیگیری سفارش‌ها اقدام کنید.</span>
+      </div>
+    </div>
+    <a class="ops-alert" href="{% url 'website:ops_notifications' %}"><i class="tone-blue fa-solid fa-bell"></i>
+    <div>
+      <b>{{ waiting_requests|fa_intcomma }} مشتری منتظر موجود شدن کالا</b><span>با موجود شدن، خودکار اطلاع داده می‌شود</span>
+    </div>
+    </a> <a class="ops-alert" href="{% url 'website:ops_support' %}"><i class="tone-violet fa-solid fa-comments"></i>
+    <div>
+      <b>{{ pending_reviews|fa_intcomma }} نظر منتظر تأیید</b><span>مشاهده گفت‌وگوهای مشتریان</span>
+    </div>
+    </a>
+  </section>
+</div>
+<section class="ops-card" style="margin-bottom:16px">
+  <div class="ops-section-title">
+    <h2>
+      آخرین سفارش‌ها
+    </h2>
+    <a class="ops-btn light small" href="{% url 'website:ops_orders' %}">مشاهده همه</a>
+  </div>
+  <div class="ops-table-wrap">
+    <table class="ops-table">
+      <thead>
+        <tr>
+          <th>
+            شماره
+          </th>
+          <th>
+            مشتری
+          </th>
+          <th>
+            اقلام
+          </th>
+          <th>
+            مبلغ
+          </th>
+          <th>
+            وضعیت
+          </th>
+          <th>
+            پرداخت
+          </th>
+          <th>
+            تاریخ
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for order in latest_orders %}
+          <tr>
+            <td>
+              #{{ order.id|fa_digits }}
+            </td>
+            <td>
+              {{ order.customer_name|default:order.user.username|default:'مهمان' }}
+            </td>
+            <td>
+              {% for item in order.items.all %}{{ item.product_name }} × {{ item.quantity|fa_digits }}{% if not forloop.last %}
+              <br>
+              {% endif %}{% empty %}—{% endfor %}
+            </td>
+            <td>
+              {{ order.total_amount|floatformat:0|fa_intcomma }}
+            </td>
+            <td>
+              <span class="pill {% if order.status == 'cancelled' %}bad{% elif order.status == 'delivered' %}ok{% else %}warn{% endif %}">{{ order.get_status_display }}</span>
+            </td>
+            <td>
+              <span class="pill {% if order.payment_status == 'paid' %}ok{% else %}warn{% endif %}">{{ order.get_payment_status_display }}</span>
+            </td>
+            <td>
+              {{ order.ordered_at|jalali }}
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="7">
+              <div class="ops-empty">
+                <i class="fa-solid fa-receipt"></i>هنوز سفارشی ثبت نشده است.
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

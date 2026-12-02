@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% load iranian %}
+{% block robots %}noindex, nofollow{% endblock %}
+{% block title %}نتیجه پرداخت | NOVA{% endblock %}
+{% block content %}
+<div class="container page-shell">
+  <section class="checkout-card payment-result {% if success %}is-success{% elif pending %}is-pending{% else %}is-failed{% endif %}">
+    {% if error %}
+    <div class="checkout-card-head">
+      <span class="section-kicker">پرداخت</span>
+      <h1><i class="fa-solid fa-circle-exclamation"></i> تراکنش نامعتبر</h1>
+      <p>{{ error }}</p>
+    </div>
+    <a class="btn btn-primary" href="{% url 'website:order_list' %}">سفارش‌های من</a>
+    {% else %}
+    <div class="checkout-card-head">
+      <span class="section-kicker">پرداخت سفارش #{{ payment.order_id|fa_digits }}</span>
+      {% if success %}
+      <h1><i class="fa-solid fa-circle-check"></i> پرداخت با موفقیت انجام شد</h1>
+      <p>سفارش شما ثبت و برای پردازش ارسال شد. فاکتور را از «سفارش‌های من» ببینید.</p>
+      {% elif pending %}
+      <h1><i class="fa-solid fa-hourglass-half"></i> پرداخت در حال بررسی است</h1>
+      <p>{{ message }}</p>
+      {% else %}
+      <h1><i class="fa-solid fa-circle-xmark"></i> پرداخت انجام نشد</h1>
+      <p>{{ message }}</p>
+      {% endif %}
+    </div>
+    <div class="checkout-summary-row"><span>مبلغ</span><b>{{ payment.amount|fa_intcomma }} تومان</b></div>
+    {% if success and payment.ref_id %}
+    <div class="checkout-summary-row"><span>کد پیگیری بانکی</span><b dir="ltr">{{ payment.ref_id }}</b></div>
+    {% endif %}
+    <a class="btn btn-primary" href="{% url 'website:order_list' %}">{% if success %}مشاهده سفارش‌ها{% elif pending %}بازگشت به سفارش‌ها{% else %}بازگشت به سفارش‌ها و تلاش دوباره{% endif %}</a>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

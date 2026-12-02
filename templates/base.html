@@ -1,0 +1,165 @@
+{% load static %}
+{% load humanize %}
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#07060f">
+    <meta name="robots" content="{% block robots %}index, follow{% endblock %}">
+    <meta property="og:site_name" content="NOVA">
+    <meta property="og:locale" content="fa_IR">
+    <meta property="og:title" content="{% block og_title %}NOVA | فروشگاه آنلاین کفش{% endblock %}">
+    <link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+    <meta name="description" content="{% block meta_description %}NOVA؛ فروشگاه آنلاین کفش و کتانی با مشخصات شفاف، انتخاب سایز و ثبت سفارش آسان.{% endblock %}">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ffc41f'/%3E%3Ctext x='32' y='44' font-size='38' font-family='Arial' font-weight='700' text-anchor='middle' fill='%23141414'%3EN%3C/text%3E%3C/svg%3E">
+    <title>
+    {% block title %}NOVA | فروشگاه آنلاین{% endblock %}
+  </title>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  {% block extra_css %}{% endblock %}
+  <link rel="stylesheet" href="{% static 'css/nova-theme.css' %}">
+  <script>document.documentElement.classList.add('js')</script>
+</head>
+<body class="{% if request.resolver_match.url_name == 'index' %}is-home{% endif %}">
+  <a class="skip-link" href="#main-content">پرش به محتوای اصلی</a>
+  <header class="nv-header" id="nv-header">
+    <div class="container nv-main">
+      <button class="nv-burger" id="nv-burger" type="button" aria-label="باز کردن منو" aria-controls="nv-drawer" aria-expanded="false"><i class="fa-solid fa-bars"></i></button> <a href="{% url 'index' %}" class="nv-logo" aria-label="NOVA، صفحه اصلی"> <svg viewBox="0 0 48 32" width="44" height="30" aria-hidden="true"><path fill="#ffc41f" d="M2 22c5 0 8-3 10-8l5 4c3 2 6 3 10 3l10 3c3 1 5 2 5 5v1H2z"/><path fill="#141414" opacity=".35" d="M4 27h40v2H4z"/></svg> <span>NOVA</span> </a>
+      <nav class="nv-nav" aria-label="منوی اصلی">
+        <a href="{% url 'index' %}" class="{% if request.resolver_match.url_name == 'index' %}active{% endif %}">خانه</a> <a href="{% url 'website:products' %}" class="{% if request.resolver_match.url_name == 'products' %}active{% endif %}">فروشگاه</a>
+        <div class="nv-mega-wrap">
+          <button class="nv-mega-btn" id="nv-mega-btn" type="button" aria-expanded="false" aria-controls="nv-mega">دسته‌بندی‌ها <i class="fa-solid fa-chevron-down nv-chev"></i></button>
+          <div class="nv-mega" id="nv-mega" role="region" aria-label="دسته‌بندی کالاها">
+            <div class="nv-mega-grid">
+              {% for group in nav_groups %}
+                <section class="nv-mega-col">
+                  <h3>
+                    <i class="fa-solid {{ group.icon }}"></i> {{ group.title }}
+                  </h3>
+                  <ul>
+                    {% for item in group.items %}
+                      <li>
+                        <a href="{% url 'website:category' cat_name=item.name %}"><span>{{ item.name }}</span><small>{{ item.count|fa_digits }}</small></a>
+                      </li>
+                    {% endfor %}
+                  </ul>
+                </section>
+              {% empty %}
+                <p class="nv-mega-empty">
+                  هنوز دسته‌بندی فعالی ثبت نشده است.
+                </p>
+              {% endfor %}
+            </div>
+            <div class="nv-mega-foot">
+              <a href="{% url 'website:products' %}"><i class="fa-solid fa-grip"></i> همه محصولات</a> <a href="{% url 'website:products' %}?gender=men">مردانه</a><a href="{% url 'website:products' %}?gender=women">زنانه</a><a href="{% url 'website:products' %}?gender=kids">بچگانه</a><a href="{% url 'website:products' %}?gender=unisex">یونیسکس</a>
+            </div>
+          </div>
+        </div>
+        <a href="{% url 'website:contact' %}" class="{% if request.resolver_match.url_name == 'contact' %}active{% endif %}">ارتباط با پشتیبانی</a> <a href="{% url 'website:info' slug='about' %}">درباره ما</a>
+      </nav>
+      <form class="nv-search" method="get" action="{% url 'website:search' %}" role="search">
+        <button type="submit" aria-label="جستجو"><i class="fa-solid fa-magnifying-glass"></i></button> <input name="q" value="{{ query|default:'' }}" placeholder="جستجوی کفش…" aria-label="جستجوی محصولات" autocomplete="off">
+      </form>
+      <div class="nv-actions">
+        <a href="{% url 'website:compare' %}" class="nv-action compare-header-link" title="مقایسه محصولات" aria-label="مقایسه محصولات"><span class="nv-icon-wrap"><i class="fa-solid fa-scale-balanced"></i></span></a> <a href="{% url 'website:wishlist_page' %}" class="nv-action wishlist-header-link" title="علاقه‌مندی‌ها" aria-label="علاقه‌مندی‌ها"><span class="nv-icon-wrap"><i class="fa-regular fa-heart"></i><b class="nv-badge header-count" {% if not wishlist_count %}style="display:none"{% endif %}>{{ wishlist_count|fa_digits }}</b></span></a> <a href="{% url 'website:cart' %}" class="nv-action cart-link" title="سبد خرید" aria-label="سبد خرید"><span class="nv-icon-wrap cart-icon"><i class="fa-solid fa-bag-shopping"></i><b class="nv-badge" {% if not cart_count %}style="display:none"{% endif %}>{{ cart_count|fa_digits }}</b></span></a> {% if user.is_authenticated %} <a href="{% url 'website:notifications' %}" class="nv-action nv-bell" title="اعلان‌ها" aria-label="اعلان‌ها{% if unread_notifications %}، {{ unread_notifications }} خوانده‌نشده{% endif %}"><span class="nv-icon-wrap"><i class="fa-regular fa-bell"></i>{% if unread_notifications %}<b class="nv-badge">{{ unread_notifications|fa_digits }}</b>{% endif %}</span></a> <a href="{% url 'website:loyalty' %}" class="nv-action" title="امتیازهای من"><i class="fa-solid fa-award"></i></a> <a href="{% url 'account:view_profile' username=user.username %}" class="nv-login"><i class="fa-regular fa-user"></i><span>حساب من</span></a> {% else %} <a href="{% url 'account:login' %}" class="nv-login"><i class="fa-regular fa-user"></i><span>ورود / ثبت‌نام</span></a> {% endif %}
+      </div>
+    </div>
+  </header>
+  <div class="nv-drawer-backdrop" id="nv-backdrop" hidden>
+  </div>
+  <aside class="nv-drawer" id="nv-drawer" aria-label="منوی موبایل" aria-hidden="true">
+    <div class="nv-drawer-head">
+      <b>NOVA<i>.</i></b><button type="button" id="nv-drawer-close" aria-label="بستن منو"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="nv-drawer-body">
+      <a class="nv-drawer-link" href="{% url 'index' %}"><i class="fa-solid fa-house"></i> خانه</a> <a class="nv-drawer-link" href="{% url 'website:products' %}"><i class="fa-solid fa-grip"></i> همه محصولات</a> {% if user.is_authenticated %}<a class="nv-drawer-link" href="{% url 'website:notifications' %}"><i class="fa-regular fa-bell"></i> اعلان‌ها{% if unread_notifications %} <b class="nv-badge static">{{ unread_notifications|fa_digits }}</b>{% endif %}</a>{% endif %}
+      <h4>
+        دسته‌بندی‌ها
+      </h4>
+      {% for group in nav_groups %} <details class="nv-acc"><summary><i class="fa-solid {{ group.icon }}"></i> {{ group.title }}</summary>
+      <ul>
+        {% for item in group.items %}
+          <li>
+            <a href="{% url 'website:category' cat_name=item.name %}">{{ item.name }} <small>{{ item.count|fa_digits }}</small></a>
+          </li>
+        {% endfor %}
+      </ul>
+      </details> {% endfor %}
+      <h4>
+        خدمات
+      </h4>
+      <a class="nv-drawer-link" href="{% url 'website:fit_finder' %}"><i class="fa-solid fa-wand-magic-sparkles"></i> انتخاب‌گر هوشمند</a> <a class="nv-drawer-link" href="{% url 'website:compare' %}"><i class="fa-solid fa-scale-balanced"></i> مقایسه کالا</a> <a class="nv-drawer-link" href="{% url 'website:contact' %}"><i class="fa-regular fa-message"></i> ارتباط با پشتیبانی</a> <a class="nv-drawer-link" href="{% url 'website:info' slug='about' %}"><i class="fa-solid fa-circle-info"></i> درباره ما</a> {% if user.is_authenticated %}<a class="nv-drawer-link" href="{% url 'website:order_list' %}"><i class="fa-solid fa-box"></i> سفارش‌های من</a><a class="nv-drawer-link" href="{% url 'website:loyalty' %}"><i class="fa-solid fa-award"></i> امتیازهای من</a>{% else %}<a class="nv-drawer-link" href="{% url 'account:login' %}"><i class="fa-regular fa-user"></i> ورود / ثبت‌نام</a>{% endif %}
+    </div>
+  </aside>
+  {% if messages %}
+    <div class="container messages">
+      {% for message in messages %}
+        <div class="message {{ message.tags }}" role="{% if message.tags == 'error' %}alert{% else %}status{% endif %}">
+          <i class="fa-solid {% if message.tags == 'error' %}fa-circle-exclamation{% elif message.tags == 'warning' %}fa-triangle-exclamation{% elif message.tags == 'info' %}fa-circle-info{% else %}fa-circle-check{% endif %}" aria-hidden="true"></i> <span>{{ message }}</span> <button type="button" data-dismiss-message aria-label="بستن پیام">×</button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+  <main id="main-content" tabindex="-1">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div>
+        <a class="footer-logo" href="{% url 'index' %}">NOVA</a>
+        <p>
+          فروشگاه آنلاین کفش NOVA؛ کتانی، رانینگ، پیاده‌روی، تمرین و بچگانه با موجودی واقعی هر سایز.
+        </p>
+        <a class="footer-contact-link" href="{% url 'website:contact' %}">ارتباط با پشتیبانی <i class="fa-solid fa-arrow-left"></i></a>
+      </div>
+      <div>
+        <h4>
+          خدمات مشتریان
+        </h4>
+        <a href="{% url 'website:info' slug='faq' %}">سوالات متداول</a><a href="{% url 'website:info' slug='shipping' %}">روش‌های ارسال</a><a href="{% url 'website:info' slug='returns' %}">شرایط بازگشت</a><a href="{% url 'website:contact' %}">ارتباط با پشتیبانی</a>
+      </div>
+      <div>
+        <h4>
+          خرید
+        </h4>
+        <a href="{% url 'website:products' %}">همه محصولات</a><a href="{% url 'website:products' %}?gender=men">کفش مردانه</a><a href="{% url 'website:products' %}?gender=women">کفش زنانه</a><a href="{% url 'website:products' %}?gender=kids">کفش بچگانه</a><a href="{% url 'website:fit_finder' %}">انتخاب‌گر هوشمند</a><a href="{% url 'website:wishlist_page' %}">علاقه‌مندی‌ها</a><a href="{% url 'website:cart' %}">سبد خرید</a>{% if user.is_authenticated %}<a href="{% url 'website:order_list' %}">سفارش‌های من</a>{% endif %}
+      </div>
+      <div>
+        <h4>
+          پشتیبانی
+        </h4>
+        {% if store_info.phone %}
+          <p>
+            <a href="tel:{{ store_info.phone_href }}" dir="ltr">{{ store_info.phone }}</a>
+            <br>
+            {{ store_info.hours }}
+          </p>
+          {% endif %}{% if store_info.instagram %}
+          <p>
+            <a href="https://instagram.com/{{ store_info.instagram }}" target="_blank" rel="noopener" dir="ltr"><i class="fa-brands fa-instagram"></i> @{{ store_info.instagram }}</a>
+          </p>
+        {% endif %}
+        <div class="footer-badges">
+          <span>اطلاعات شفاف</span><span>اطلاعات ارسال و بازگشت</span>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="container">
+        © {% now "Y" %} NOVA Store — تمامی حقوق محفوظ است.
+      </div>
+    </div>
+  </footer>
+  <nav class="ig-tabbar" aria-label="ناوبری سریع">
+    {% with route=request.resolver_match.url_name %} <a class="ig-tab{% if route == 'index' %} active{% endif %}" href="{% url 'index' %}" aria-label="خانه"><i class="fa-solid fa-house"></i></a> <a class="ig-tab{% if route == 'products' or route == 'search' or route == 'category' %} active{% endif %}" href="{% url 'website:products' %}" aria-label="فروشگاه"><i class="fa-solid fa-magnifying-glass"></i></a> <a class="ig-tab{% if route == 'wishlist_page' %} active{% endif %} wishlist-header-link" href="{% url 'website:wishlist_page' %}" title="علاقه‌مندی‌ها" aria-label="علاقه‌مندی‌ها"><span class="nv-icon-wrap"><i class="fa-regular fa-heart"></i><b class="nv-badge header-count" {% if not wishlist_count %}style="display:none"{% endif %}>{{ wishlist_count|fa_digits }}</b></span></a> <a class="ig-tab{% if route == 'cart' %} active{% endif %}" href="{% url 'website:cart' %}" aria-label="سبد خرید"><span class="nv-icon-wrap cart-icon"><i class="fa-solid fa-bag-shopping"></i><b class="nv-badge" {% if not cart_count %}style="display:none"{% endif %}>{{ cart_count|fa_digits }}</b></span></a> {% if user.is_authenticated %}<a class="ig-tab" href="{% url 'account:view_profile' username=user.username %}" aria-label="حساب من"><i class="fa-regular fa-user"></i></a>{% else %}<a class="ig-tab" href="{% url 'account:login' %}" aria-label="ورود"><i class="fa-regular fa-user"></i></a>{% endif %} {% endwith %}
+  </nav>
+  <script src="{% static 'js/script.js' %}"></script>
+  <script src="{% static 'js/storefront.js' %}"></script>
+  <script src="{% static 'js/nova-ux.js' %}" defer></script>
+  <script src="{% static 'js/nova-fx.js' %}" defer></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% block title %}اعلان‌های من | NOVA{% endblock %} {% block content %}
+<section class="nv-page">
+  <div class="container">
+    <div class="nv-page-head">
+      <div>
+        <h1>
+          <i class="fa-regular fa-bell"></i> اعلان‌های من
+        </h1>
+        <p>
+          پیام‌های فروشگاه و درخواست‌های «اطلاع بده» شما اینجا نمایش داده می‌شود.
+        </p>
+      </div>
+      {% if unread_notifications %}
+        <form method="post" action="{% url 'website:notifications_read_all' %}">
+          {% csrf_token %}<button class="btn btn-light" type="submit"><i class="fa-solid fa-check-double"></i> خواندن همه</button>
+        </form>
+      {% endif %}
+    </div>
+    <div class="nv-note-list">
+      {% for note in notifications %}
+        <article class="nv-note {% if not note.is_read %}is-unread{% endif %}">
+          <span class="nv-note-icon kind-{{ note.kind }}"><i class="fa-solid {% if note.kind == 'restock' %}fa-box-open{% elif note.kind == 'order' %}fa-receipt{% else %}fa-bullhorn{% endif %}"></i></span>
+          <div class="nv-note-body">
+            <b>{{ note.title }}</b>
+            <p>
+              {{ note.body }}
+            </p>
+            <small>{{ note.created_at|jalali }}{% if not note.is_read %} · <span class="nv-new">جدید</span>{% endif %}</small>
+          </div>
+          <div class="nv-note-actions">
+            {% if note.url %}
+              <form method="post" action="{% url 'website:notification_read' note.id %}">
+                {% csrf_token %}<button class="btn btn-primary" type="submit">مشاهده کالا</button>
+              </form>
+            {% elif not note.is_read %}
+              <form method="post" action="{% url 'website:notification_read' note.id %}">
+                {% csrf_token %}<button class="btn btn-light" type="submit">خوانده شد</button>
+              </form>
+            {% endif %}
+          </div>
+        </article>
+      {% empty %}
+        <div class="nv-empty">
+          <i class="fa-regular fa-bell-slash"></i><b>هنوز اعلانی ندارید</b>
+          <p>
+            وقتی کالای ناموجود مورد نظرتان دوباره موجود شود، همین‌جا به شما خبر می‌دهیم.
+          </p>
+        </div>
+      {% endfor %}
+    </div>
+    {% if page_obj.has_other_pages %}
+      <nav class="pagination">
+        {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}">قبلی</a>{% endif %}<span>{{ page_obj.number }} از {{ page_obj.paginator.num_pages }}</span>{% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}">بعدی</a>{% endif %}
+      </nav>
+    {% endif %}
+    <h2 class="nv-sub">
+      در انتظار موجود شدن
+    </h2>
+    <div class="nv-note-list">
+      {% for req in waiting_requests %}
+        <article class="nv-note">
+          <span class="nv-note-icon kind-info"><i class="fa-regular fa-clock"></i></span>
+          <div class="nv-note-body">
+            <b><a href="{% url 'website:product' req.variant.product_id %}">{{ req.variant.product.name }}</a></b>
+            <p>
+              رنگ {{ req.variant.color }} · سایز {{ req.variant.size }}
+            </p>
+            <small>ثبت درخواست: {{ req.created_at|jalali }}</small>
+          </div>
+          <div class="nv-note-actions">
+            <form method="post" action="{% url 'website:restock_cancel' req.id %}">
+              {% csrf_token %}<button class="btn btn-light" type="submit">لغو درخواست</button>
+            </form>
+          </div>
+        </article>
+      {% empty %}
+        <div class="nv-empty small">
+          <p>
+            درخواست فعالی ندارید. در صفحه هر کفش ناموجود می‌توانید «اطلاع بده» را بزنید.
+          </p>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

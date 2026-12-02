@@ -1,0 +1,182 @@
+{% extends 'dashboard/ops_base.html' %}
+{% block ops_content %}
+  <nav class="ops-manage-tabs">
+    <a href="?section=reviews" class="{% if management_section == 'reviews' %}active{% endif %}">نظرات</a><a href="?section=returns" class="{% if management_section == 'returns' %}active{% endif %}">مرجوعی</a><a href="?section=expenses" class="{% if management_section == 'expenses' %}active{% endif %}">هزینه‌ها</a><a href="?section=shipping" class="{% if management_section == 'shipping' %}active{% endif %}">ارسال</a><a href="?section=customers" class="{% if management_section == 'customers' %}active{% endif %}">مشتریان</a>
+  </nav>
+  {% if management_section == 'reviews' %}
+    <section class="ops-card">
+      <h2>
+        مدیریت نقد و بررسی‌ها
+      </h2>
+      {% for review in reviews %}
+        <article class="ops-manage-row">
+          <div>
+            <b>{{ review.product.name }} · {{ review.rating }} از ۵</b>
+            <p>
+              {{ review.comment|default:'بدون متن' }}
+            </p>
+            <small>{{ review.reviewer_name }} · {{ review.created_at|jalali }}</small>
+          </div>
+          <form method="post">
+            {% csrf_token %}<input type="hidden" name="action" value="review_toggle"><input type="hidden" name="id" value="{{ review.id }}"><input type="hidden" name="approved" value="{% if review.is_approved %}0{% else %}1{% endif %}"><button class="ops-btn {% if review.is_approved %}light{% endif %}" type="submit">{% if review.is_approved %}لغو انتشار{% else %}تأیید و انتشار{% endif %}</button>
+          </form>
+        </article>
+      {% empty %}
+        <div class="ops-empty">
+          نظری ثبت نشده است.
+        </div>
+      {% endfor %}
+    </section>
+  {% elif management_section == 'returns' %}
+    <section class="ops-card">
+      <h2>
+        درخواست‌های مرجوعی
+      </h2>
+      {% for item in returns %}
+        <article class="ops-manage-row">
+          <div>
+            <b>سفارش #{{ item.order_id }} · {{ item.get_status_display }}</b>
+            <p>
+              {{ item.reason }}
+            </p>
+            <small>{{ item.user.get_username }} · {{ item.created_at|jalali }}</small>
+          </div>
+          <form method="post">
+            {% csrf_token %}<input type="hidden" name="action" value="return_update"><input type="hidden" name="id" value="{{ item.id }}">
+            <textarea name="admin_note" rows="2" placeholder="یادداشت داخلی">{{ item.admin_note }}</textarea>
+            <select name="status">
+            <option value="approved">
+            تأیید درخواست
+          </option>
+          <option value="rejected">
+          رد درخواست
+        </option>
+        </select><button class="ops-btn" type="submit">ثبت نتیجه</button>
+      </form>
+    </article>
+  {% empty %}
+    <div class="ops-empty">
+      درخواست مرجوعی وجود ندارد.
+    </div>
+  {% endfor %}
+</section>
+{% elif management_section == 'expenses' %}
+  <div class="ops-grid c2">
+    <section class="ops-card">
+      <h2>
+        ثبت هزینه جدید
+      </h2>
+      <form method="post" class="ops-manage-form">
+        {% csrf_token %}<input type="hidden" name="action" value="expense_add"><label>عنوان<input name="title" required maxlength="180"></label><label>دسته<select name="category">{% for value,label in expense_categories %}
+        <option value="{{ value }}">
+        {{ label }}
+      </option>
+      {% endfor %}</select></label><label>مبلغ (تومان)<input type="number" name="amount" min="0" required></label><label>تاریخ<input type="date" name="incurred_at"></label><label>توضیحات
+      <textarea name="note" rows="3"></textarea>
+      </label><button class="ops-btn">ثبت هزینه</button>
+    </form>
+  </section>
+  <section class="ops-card">
+    <h2>
+      هزینه‌های ثبت‌شده
+    </h2>
+    {% for item in expenses %}
+      <div class="ops-list-line">
+        <b>{{ item.title }}</b><span>{{ item.amount|fa_intcomma }} تومان</span><small>{{ item.get_category_display }} · {{ item.incurred_at|jalali }}</small>
+      </div>
+    {% empty %}
+      <div class="ops-empty">
+        هزینه‌ای ثبت نشده است.
+      </div>
+    {% endfor %}
+  </section>
+</div>
+{% elif management_section == 'shipping' %}
+  <div class="ops-grid c2">
+    <section class="ops-card">
+      <h2>
+        ثبت یا ویرایش تعرفه شهر
+      </h2>
+      <form method="post" class="ops-manage-form">
+        {% csrf_token %}<input type="hidden" name="action" value="shipping_save"><label>نام شهر<input name="city" required maxlength="100"></label><label>منطقه<select name="zone">
+        <option value="near">
+        شهر نزدیک
+      </option>
+      <option value="far">
+      شهر دور
+    </option>
+    </select></label><label>هزینه ارسال (تومان)<input type="number" name="fee" min="0" required></label><label class="ops-check"><input type="checkbox" name="is_active" value="1" checked> تعرفه فعال باشد</label><button class="ops-btn">ذخیره تعرفه</button>
+  </form>
+</section>
+<section class="ops-card">
+  <h2>
+    تعرفه‌های فعلی
+  </h2>
+  {% for item in shipping_rates %}
+    <div class="ops-list-line">
+      <b>{{ item.city }}</b><span>{{ item.fee|fa_intcomma }} تومان</span><small>{{ item.get_zone_display }} · {% if item.is_active %}فعال{% else %}غیرفعال{% endif %}</small>
+    </div>
+  {% empty %}
+    <div class="ops-empty">
+      تعرفه‌ای ثبت نشده است.
+    </div>
+  {% endfor %}
+</section>
+</div>
+{% elif management_section == 'customers' %}
+  <section class="ops-card">
+    <h2>
+      مشتریان فروشگاه
+    </h2>
+    <div class="ops-table-wrap">
+      <table class="ops-table">
+        <thead>
+          <tr>
+            <th>
+              نام کاربری
+            </th>
+            <th>
+              نام
+            </th>
+            <th>
+              ایمیل
+            </th>
+            <th>
+              تاریخ عضویت
+            </th>
+            <th>
+              وضعیت
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in customers %}
+            <tr>
+              <td>
+                {{ item.username }}
+              </td>
+              <td>
+                {{ item.get_full_name|default:'—' }}
+              </td>
+              <td>
+                {{ item.email|default:'—' }}
+              </td>
+              <td>
+                {{ item.date_joined|jalali }}
+              </td>
+              <td>
+                {% if item.is_active %}فعال{% else %}غیرفعال{% endif %}
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="5">
+                مشتری ثبت نشده است.
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {% endif %} {% endblock %}

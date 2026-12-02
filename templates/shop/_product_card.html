@@ -1,0 +1,56 @@
+<article class="nv-card{% if not product.is_available %} is-soldout{% endif %}">
+  <header class="ig-post-head">
+    <span class="ig-avatar" aria-hidden="true"><i>{% if product.brand %}{{ product.brand|slice:":1"|upper }}{% else %}N{% endif %}</i></span>
+    <div class="ig-post-id">
+      {% if product.brand %}<a class="nv-brand" href="{% url 'website:brand' brand=product.brand %}">{{ product.brand }}</a>{% else %}<span class="nv-brand">NOVA</span>{% endif %}
+      {% if product.shoe_type %}<small>{{ product.shoe_type }}</small>{% endif %}
+    </div>
+    {% if product.discount_percent %}<span class="nv-off">−{{ product.discount_percent|fa_digits }}٪</span>{% endif %}
+  </header>
+  <div class="nv-card-media">
+    <a href="{% url 'website:product' pid=product.id %}" aria-label="{{ product.name }}">
+      {% if product.display_image_url %}<img class="nova-real-product-photo" src="{{ product.display_image_url }}" alt="{{ product.name }}" width="900" height="900" loading="lazy">{% else %}<span class="nv-noimg"><i class="fa-solid fa-shoe-prints"></i></span>{% endif %}
+    </a>
+    {% if not product.is_available %}<span class="nv-soldout">ناموجود</span>{% endif %}
+  </div>
+  <div class="ig-actions">
+    <form class="nv-heart heart-form" method="post" action="{% url 'website:toggle_wishlist' product_id=product.id %}">
+      {% csrf_token %}
+      <button type="submit" class="{% if product.is_in_wishlist %}is-wished{% endif %}" aria-label="{% if product.is_in_wishlist %}حذف از{% else %}افزودن به{% endif %} علاقه‌مندی‌ها">
+        <i class="fa-{% if product.is_in_wishlist %}solid{% else %}regular{% endif %} fa-heart"></i>
+      </button>
+    </form>
+    <a class="nv-cartbtn" href="{% url 'website:product' pid=product.id %}" aria-label="مشاهده جزئیات {{ product.name }}"><i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+  </div>
+  <div class="nv-card-body">
+    <div class="nv-price">
+      {% if product.is_available %}<span><b>{{ product.price|fa_intcomma }}</b> <small>تومان</small></span>{% else %}<span class="na">فعلاً ناموجود</span>{% endif %}
+      {% if product.discount_percent %}<s>{{ product.compare_price|fa_intcomma }}</s>{% endif %}
+    </div>
+    <h3><a href="{% url 'website:product' pid=product.id %}">{{ product.name }}</a></h3>
+    {% if product.low_stock %}<div class="nv-lowstock">فقط {{ product.total_stock|fa_digits }} جفت باقی مانده</div>{% elif product.is_available and product.sizes_available %}<div class="nv-sizes-hint">{{ product.sizes_available|fa_digits }} سایز موجود</div>{% endif %}
+    {% if product.review_count %}<div class="nv-rate"><i class="fa-solid fa-star"></i><b>{{ product.avg_rating|floatformat:1|fa_digits }}</b><span>({{ product.review_count|fa_digits }} نظر)</span></div>{% endif %}
+    {% if product.is_available %}
+      <form class="nv-card-buy cart-add-ajax" method="post" action="{% url 'website:cart_add' pid=product.id %}">
+        {% csrf_token %}
+        {% with variants=product.variants.all %}
+          {% if variants %}
+            <label class="sr-only" for="variant-{{ product.id }}">انتخاب رنگ و سایز</label>
+            <select id="variant-{{ product.id }}" name="variant_id" required>
+              <option value="">انتخاب رنگ و سایز</option>
+              {% for variant in variants %}{% if variant.is_active and variant.stock > 0 %}
+                <option value="{{ variant.id }}">{{ variant.color }} · سایز {{ variant.size }} · موجودی {{ variant.stock|fa_digits }}</option>
+              {% endif %}{% endfor %}
+            </select>
+          {% endif %}
+        {% endwith %}
+        <input type="hidden" name="quantity" value="1">
+        <button type="submit" >
+          <i class="fa-solid fa-bag-shopping"></i> افزودن به سبد خرید
+        </button>
+      </form>
+    {% else %}
+      <a class="nv-card-buy nv-card-buy--disabled" href="{% url 'website:product' pid=product.id %}">مشاهده جزئیات</a>
+    {% endif %}
+  </div>
+</article>

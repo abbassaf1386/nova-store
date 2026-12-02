@@ -1,0 +1,17 @@
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+extend-exclude = ["*/migrations/*"]
+
+[tool.ruff.lint]
+# Correctness first: syntax errors (E9), pyflakes (unused/undefined names), import placement (E4)
+# and statement-level pitfalls (E7: semicolons, bare except, lambda assignment, comparisons to None/True).
+select = ["E4", "E7", "E9", "F"]
+
+[tool.coverage.run]
+omit = ["*/migrations/*", "*/tests/*", "*/management/commands/seed_*"]
+
+[tool.coverage.report]
+# Fails CI if coverage collapses. Raise the number as the suite grows.
+fail_under = 70
+show_missing = true

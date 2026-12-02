@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="پشتیبانی نوا">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#efe9ff"/><stop offset="1" stop-color="#d9ccff"/></linearGradient>
+    <linearGradient id="hj" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2f45"/><stop offset="1" stop-color="#171a2b"/></linearGradient>
+  </defs>
+  <rect width="120" height="120" fill="url(#bg)"/>
+  <!-- shoulders / blazer -->
+  <path d="M10 124c2-26 20-38 50-38s48 12 50 38z" fill="#23283d"/>
+  <path d="M46 88l14 18 14-18" fill="#f4f1fb"/>
+  <path d="M60 106v18" stroke="#6a4fe0" stroke-width="3"/>
+  <!-- hijab -->
+  <path d="M60 14c-23 0-37 17-37 40 0 17 6 31 14 40 6 7 15 10 23 10s17-3 23-10c8-9 14-23 14-40 0-23-14-40-37-40z" fill="url(#hj)"/>
+  <!-- face -->
+  <ellipse cx="60" cy="58" rx="22" ry="27" fill="#f3c9a8"/>
+  <path d="M38 52c3-12 12-18 22-18s19 6 22 18c-6-6-14-9-22-9s-16 3-22 9z" fill="url(#hj)"/>
+  <!-- eyes, brows, smile -->
+  <ellipse cx="51" cy="60" rx="2.6" ry="3.1" fill="#2a2230"/><ellipse cx="69" cy="60" rx="2.6" ry="3.1" fill="#2a2230"/>
+  <path d="M45 53.5c3-2.4 7-2.4 10 0M65 53.5c3-2.4 7-2.4 10 0" stroke="#2a2230" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+  <path d="M52 73c5 5 11 5 16 0" stroke="#b5534f" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+  <ellipse cx="45" cy="69" rx="4.5" ry="3" fill="#ec9a8c" opacity=".35"/><ellipse cx="75" cy="69" rx="4.5" ry="3" fill="#ec9a8c" opacity=".35"/>
+  <!-- headset -->
+  <path d="M31 58c-2-24 12-38 29-38s31 14 29 38" fill="none" stroke="#6a4fe0" stroke-width="4.5" stroke-linecap="round"/>
+  <rect x="25" y="55" width="9" height="19" rx="4.5" fill="#6a4fe0"/><rect x="86" y="55" width="9" height="19" rx="4.5" fill="#6a4fe0"/>
+  <path d="M90 72c0 10-8 15-20 16" fill="none" stroke="#6a4fe0" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="68" cy="88" r="3.6" fill="#6a4fe0"/>
+</svg>

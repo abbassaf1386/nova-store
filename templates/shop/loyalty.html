@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% load iranian %}
+{% load humanize %}
+{% block robots %}noindex, nofollow{% endblock %}{% block title %}باشگاه مشتریان | NOVA{% endblock %}{% block content %}
+<div class="container page-shell">
+  <div class="page-heading">
+    <span>باشگاه مشتریان NOVA</span>
+    <h1>
+      امتیازهای من
+    </h1>
+    <p>
+      با خریدهای ثبت‌شده و پرداخت‌شده امتیاز جمع کن.
+    </p>
+  </div>
+  <section class="ops-card" style="max-width:760px;margin:auto;padding:28px">
+    <div style="font-size:48px;font-weight:800">
+      {{ loyalty_points|fa_digits }}
+    </div>
+    <b>امتیاز قابل مشاهده</b>
+    <p>
+      سطح عضویت: <strong>{{ loyalty_tier }}</strong>
+    </p>
+    <p>
+      به ازای هر ۱۰۰٬۰۰۰ تومان مبلغ پرداخت‌شده، یک امتیاز ثبت می‌شود.
+    </p>
+  </section>
+  <h2 style="margin-top:32px">
+    تاریخچه امتیازها
+  </h2>
+  {% for item in loyalty_transactions %}
+    <article class="order-card" style="padding:16px;margin:10px 0">
+      <b>{{ item.description }}</b><span style="float:left">{{ item.points|fa_digits }} امتیاز</span><small>{{ item.created_at|jalali }}</small>
+    </article>
+  {% empty %}
+    <p>
+      هنوز امتیازی ثبت نشده است.
+    </p>
+  {% endfor %}
+</div>
+{% endblock %}

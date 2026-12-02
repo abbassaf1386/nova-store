@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}NOVA FitMatch | پیدا کردن انتخاب مناسب{% endblock %} {% block content %}
+<section class="fit-hero">
+  <div class="container fit-hero-inner">
+    <div>
+      <span class="fit-kicker"><i class="fa-solid fa-wand-magic-sparkles"></i> NOVA FITMATCH</span>
+      <h1>
+        کمکت می‌کنیم <b>انتخاب درست</b> کنی.
+      </h1>
+      <p>
+        کاربرد و بودجه‌ات را بگو؛ گزینه‌ها را بر اساس مشخصات، امتیازهای ثبت‌شده، تخفیف و موجودی مرتب می‌کنیم. دلیل پیشنهادها هم شفاف است.
+      </p>
+      <div class="fit-trust">
+        <span><i class="fa-solid fa-sliders"></i> انتخاب با معیارهای خودت</span><span><i class="fa-solid fa-scale-balanced"></i> مقایسه بی‌طرفانه</span>
+      </div>
+    </div>
+    <div class="fit-hero-icon">
+      <i class="fa-solid fa-compass"></i><span>FIND YOUR MATCH</span>
+    </div>
+  </div>
+</section>
+<section class="container fit-layout">
+  <form class="fit-form" method="get">
+    <div class="fit-form-head">
+      <span>مرحله ۱</span>
+      <h2>
+        چه چیزی برایت مهم است؟
+      </h2>
+      <p>
+        فیلترها اختیاری‌اند؛ حتی با یک انتخاب هم می‌توانی پیشنهاد بگیری.
+      </p>
+    </div>
+    <label>کاربرد اصلی<select name="use">
+    <option value="">
+    همه کاربردها
+  </option>
+  <option value="daily" {% if use_case == 'daily' %}selected{% endif %}>
+  روزمره و کژوال
+</option>
+<option value="walking" {% if use_case == 'walking' %}selected{% endif %}>
+راحتی و پیاده‌روی
+</option>
+<option value="sport" {% if use_case == 'sport' %}selected{% endif %}>
+ورزش و فعالیت
+</option>
+<option value="style" {% if use_case == 'style' %}selected{% endif %}>
+استایل و ظاهر خاص
+</option>
+</select></label> <label>حداکثر بودجه (تومان)<input type="number" name="budget" min="0" step="100000" value="{{ budget }}" placeholder="مثلاً ۳۰۰۰۰۰۰"></label> <label>برند دلخواه<input type="text" name="brand" value="{{ brand_query }}" placeholder="مثلاً Nike یا New Balance"></label> <label>مناسب برای<select name="gender">
+<option value="">
+همه
+</option>
+<option value="men" {% if selected_gender == 'men' %}selected{% endif %}>
+مردانه
+</option>
+<option value="women" {% if selected_gender == 'women' %}selected{% endif %}>
+زنانه
+</option>
+<option value="unisex" {% if selected_gender == 'unisex' %}selected{% endif %}>
+یونیسکس
+</option>
+<option value="kids" {% if selected_gender == 'kids' %}selected{% endif %}>
+بچگانه
+</option>
+</select></label> <label>نوع کفش<input type="text" name="shoe_type" value="{{ shoe_type }}" placeholder="مثلاً رانینگ یا روزمره"></label> <label>دسته‌بندی<select name="category">
+<option value="">
+همه دسته‌بندی‌ها
+</option>
+{% for cat in categories %}
+  <option value="{{ cat.id }}" {% if selected_category == cat.id|stringformat:'s' %}selected{% endif %}>
+  {{ cat.name }}
+</option>
+{% endfor %}</select></label>
+<div class="fit-form-actions">
+  <button class="btn btn-primary" type="submit"><i class="fa-solid fa-wand-magic-sparkles"></i> پیدا کردن انتخاب من</button><a href="{% url 'website:fit_finder' %}" class="fit-reset">از اول</a>
+</div>
+</form>
+<div class="fit-results">
+  <div class="fit-results-head">
+    <div>
+      <span class="section-kicker">پیشنهادهای متناسب</span>
+      <h2>
+        {% if has_filters %}نتیجه بر اساس انتخاب تو{% else %}از اینجا شروع کن{% endif %}
+      </h2>
+    </div>
+    <span class="fit-result-count">{{ fit_products|length }} گزینه</span>
+  </div>
+  {% if not has_filters %}
+    <div class="fit-empty">
+      <i class="fa-solid fa-lightbulb"></i><b>اولویتت را مشخص کن</b>
+      <p>
+        مثلاً «پیاده‌روی» را انتخاب کن و بودجه‌ات را وارد کن تا گزینه‌ها را با دلیل مرتب کنیم.
+      </p>
+    </div>
+  {% endif %}
+  <div class="fit-product-grid">
+    {% for product in fit_products %}
+      <article class="fit-product">
+        <a class="fit-product-image" href="{% url 'website:product' pid=product.id %}"><img src="{{ product.display_image_url }}" alt="{{ product.name }}" loading="lazy"></a>
+        <div class="fit-product-content">
+          <h3>
+            <a href="{% url 'website:product' pid=product.id %}">{{ product.name }}</a>
+          </h3>
+          <div class="fit-price">
+            {{ product.price|fa_intcomma }} <small>تومان</small>
+          </div>
+          <ul>
+            {% for reason in product.fit_reasons %}
+              <li>
+                <i class="fa-solid fa-check"></i>{{ reason }}
+              </li>
+            {% endfor %}
+          </ul>
+          <div class="fit-product-actions">
+            <a href="{% url 'website:product' pid=product.id %}" class="btn btn-primary">جزئیات</a>
+            <form method="post" action="{% url 'website:compare_toggle' pid=product.id %}">
+              {% csrf_token %}<input type="hidden" name="next" value="{% url 'website:fit_finder' %}?use={{ use_case }}&budget={{ budget }}&brand={{ brand_query|urlencode }}&category={{ selected_category }}&gender={{ selected_gender }}&shoe_type={{ shoe_type|urlencode }}"><button class="btn btn-light" type="submit"><i class="fa-solid fa-scale-balanced"></i> مقایسه</button>
+            </form>
+          </div>
+        </div>
+      </article>
+      {% empty %}{% if has_filters %}
+      <div class="fit-empty">
+        <i class="fa-solid fa-magnifying-glass"></i><b>با این فیلترها محصولی پیدا نشد</b>
+        <p>
+          بودجه را بیشتر کن یا یکی از فیلترها را بردار.
+        </p>
+        <a class="btn btn-light" href="{% url 'website:fit_finder' %}">پاک‌کردن فیلترها</a>
+      </div>
+      {% endif %}{% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

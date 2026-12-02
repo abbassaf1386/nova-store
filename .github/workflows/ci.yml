@@ -1,0 +1,123 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ruff
+      - run: ruff check .
+
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: nova
+          POSTGRES_PASSWORD: nova
+          POSTGRES_DB: nova_store
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U nova"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DJANGO_SECRET_KEY: ci-only-secret
+      DJANGO_DEBUG: "1"
+      DB_NAME: nova_store
+      DB_USER: nova
+      DB_PASSWORD: nova
+      DB_HOST: 127.0.0.1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python manage.py check
+      - name: Production settings must pass the deployment check (HTTPS on, no warnings)
+        run: python manage.py check --deploy --fail-level WARNING
+        env:
+          DJANGO_DEBUG: "0"
+          DJANGO_HTTPS: "1"
+          DJANGO_BEHIND_HTTPS_PROXY: "1"
+          DJANGO_SECURE_SSL_REDIRECT: "1"
+          DJANGO_HSTS_SECONDS: "31536000"
+          DJANGO_ALLOWED_HOSTS: shop.example.com
+          DJANGO_CSRF_TRUSTED_ORIGINS: https://shop.example.com
+          DJANGO_SECRET_KEY: ci-only-secret-for-deploy-check-0123456789-abcdefghijklmnopqrstuvwxyz
+      - run: python manage.py makemigrations --check --dry-run
+      - name: The database under test is PostgreSQL
+        run: python -c "import os, django; os.environ['DJANGO_SETTINGS_MODULE']='project.settings'; django.setup(); from django.db import connection; connection.ensure_connection(); print(connection.vendor); assert connection.vendor == 'postgresql'"
+      - run: pip install coverage
+      - run: coverage run --source=account,website manage.py test -v 2
+      - run: coverage report --skip-empty
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compose file is valid (trial and TLS variants)
+        run: |
+          cp .env.example .env
+          sed -i 's/^DB_PASSWORD=.*/DB_PASSWORD=ci-password/' .env
+          docker compose config -q
+          NOVA_NGINX_CONF=nginx.https.conf docker compose config -q
+      - name: nginx configs are valid
+        run: |
+          mkdir -p "$RUNNER_TEMP/certs/live/shop.example.com"
+          openssl req -x509 -nodes -newkey rsa:2048 -days 2 -subj "/CN=shop.example.com" \
+            -keyout "$RUNNER_TEMP/certs/live/shop.example.com/privkey.pem" \
+            -out "$RUNNER_TEMP/certs/live/shop.example.com/fullchain.pem"
+          for conf in nginx.conf nginx.https.conf; do
+            docker run --rm \
+              --add-host web:127.0.0.1 \
+              -v "$PWD/deploy/$conf":/etc/nginx/conf.d/default.conf:ro \
+              -v "$PWD/deploy/nova-media.inc":/etc/nginx/conf.d/nova-media.inc:ro \
+              -v "$RUNNER_TEMP/certs":/etc/letsencrypt:ro \
+              nginx:1.27-alpine nginx -t
+          done
+      - name: Build the image
+        run: docker build -t nova-store:ci .
+      - name: Image starts, migrates and answers /healthz/ (plain-HTTP trial mode)
+        run: |
+          docker network create nova-ci
+          docker run -d --name pg --network nova-ci -e POSTGRES_PASSWORD=nova -e POSTGRES_USER=nova -e POSTGRES_DB=nova_store postgres:16-alpine
+          for i in $(seq 1 30); do docker exec pg pg_isready -U nova -d nova_store && break || sleep 2; done
+          docker run -d --name web --network nova-ci \
+            -e DJANGO_SECRET_KEY=ci-secret-ci-secret-ci-secret-ci-secret-1234567890 -e DJANGO_DEBUG=0 -e DJANGO_HTTPS=0 \
+            -e DB_HOST=pg -e DB_USER=nova -e DB_PASSWORD=nova -e DB_NAME=nova_store \
+            -e DJANGO_ALLOWED_HOSTS=localhost nova-store:ci
+          for i in $(seq 1 40); do
+            status=$(docker inspect -f '{{.State.Health.Status}}' web); [ "$status" = healthy ] && exit 0; sleep 3
+          done
+          docker logs web; exit 1
+
+  audit:
+    runs-on: ubuntu-latest
+    continue-on-error: true  # advisory: a new CVE must not block unrelated pull requests
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pip-audit
+      - run: pip-audit -r requirements.txt

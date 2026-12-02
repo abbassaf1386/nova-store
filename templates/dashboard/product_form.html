@@ -1,0 +1,59 @@
+{% extends 'dashboard/ops_base.html' %}
+{% block top_actions %}<a class="ops-btn light" href="{% url 'website:ops_products' %}">بازگشت به محصولات</a>{% endblock %}
+{% block ops_content %}
+<div class="container page-shell admin-form-page">
+  <div class="admin-form-card">
+    <div class="admin-form-head">
+      <div>
+        <span class="section-kicker">پنل فروشگاه</span>
+        <h1>{% if product %}ویرایش محصول{% else %}افزودن محصول جدید{% endif %}</h1>
+        <p>اطلاعات محصول و سایز و رنگ‌های قابل فروش را همین‌جا وارد کن.</p>
+      </div>
+      <a href="{% url 'website:ops_products' %}" class="btn btn-light">بازگشت</a>
+    </div>
+    {% if form.errors or formset.total_error_count %}
+    <div class="form-alert">
+      <i class="fa-solid fa-triangle-exclamation"></i>
+      <div>
+        <b>لطفاً خطاهای فرم را بررسی کنید.</b>
+        {% for field in form %}{% for error in field.errors %}<small>{{ field.label }}: {{ error }}</small>{% endfor %}{% endfor %}
+        {% for error in form.non_field_errors %}<small>{{ error }}</small>{% endfor %}
+        {% for error in formset.non_form_errors %}<small>{{ error }}</small>{% endfor %}
+        {% for vform in formset %}{% for field in vform %}{% for error in field.errors %}<small>تنوع: {{ field.label }}: {{ error }}</small>{% endfor %}{% endfor %}{% for error in vform.non_field_errors %}<small>تنوع: {{ error }}</small>{% endfor %}{% endfor %}
+      </div>
+    </div>
+    {% endif %}
+    <form method="post" enctype="multipart/form-data" class="catalog-form">{% csrf_token %}
+      <div class="catalog-grid">
+        {% for field in form %}
+        <label class="{% if field.name == 'is_active' %}switch-field{% elif field.name == 'descriptions' or field.name == 'specifications' %}wide-field{% endif %}">
+          {% if field.name == 'is_active' %}
+          <span class="switch-wrap">{{ field }}<b>{{ field.label }}</b></span>
+          {% else %}
+          <span>{{ field.label }}</span>{{ field }}
+          {% endif %}
+          {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+        </label>
+        {% endfor %}
+      </div>
+      <h2 class="variant-title">سایزها و رنگ‌ها</h2>
+      <p class="variant-hint">هر ردیف یک ترکیب رنگ و سایز است. بدون حداقل یک ترکیب موجود، محصول قابل خرید نیست.</p>
+      {{ formset.management_form }}
+      <div class="variant-rows">
+        {% for vform in formset %}
+        <div class="variant-row">
+          {% for hidden in vform.hidden_fields %}{{ hidden }}{% endfor %}
+          {% for field in vform.visible_fields %}
+          <label><span>{{ field.label }}</span>{{ field }}</label>
+          {% endfor %}
+        </div>
+        {% endfor %}
+      </div>
+      <div class="form-actions">
+        <a href="{% url 'website:ops_products' %}" class="btn btn-light">انصراف</a>
+        <button class="btn btn-primary" type="submit"><i class="fa-solid fa-check"></i> ذخیره محصول</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

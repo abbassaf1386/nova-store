@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block robots %}noindex, nofollow{% endblock %}
+{% block title %}درگاه آزمایشی پرداخت | NOVA{% endblock %}
+{% block content %}
+<div class="container page-shell">
+  <section class="checkout-card payment-result">
+    <div class="checkout-card-head">
+      <span class="section-kicker">محیط آزمایشی</span>
+      <h1><i class="fa-solid fa-credit-card"></i> درگاه پرداخت آزمایشی</h1>
+      <p>این صفحه جای صفحه بانک را می‌گیرد تا جریان پرداخت بدون پول واقعی نمایش داده شود.</p>
+    </div>
+    <form method="post">{% csrf_token %}
+      <input type="hidden" name="authority" value="{{ authority }}">
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit" name="result" value="success">پرداخت موفق</button>
+        <button class="btn btn-light" type="submit" name="result" value="failure">انصراف از پرداخت</button>
+      </div>
+    </form>
+  </section>
+</div>
+{% endblock %}

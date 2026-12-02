@@ -1,0 +1,35 @@
+{% load static %}<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>{% block title %}حساب کاربری{% endblock %} | NOVA</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="{% static 'css/app.css' %}">
+<link rel="stylesheet" href="{% static 'css/nova-theme.css' %}">
+</head>
+<body class="auth-page">
+<div class="auth-shell {% block shell_class %}{% endblock %}">
+  <aside class="auth-visual" aria-hidden="true">
+    <span class="auth-logo">NOVA</span>
+    <h1>{% block visual_title %}خوش برگشتی.{% endblock %}</h1>
+    <p>{% block visual_text %}حساب کاربری‌ات را مدیریت کن و خریدت را از همان‌جایی که ماندی ادامه بده.{% endblock %}</p>
+    <div class="auth-features">
+      {% block features %}<span><i class="fa-solid fa-shield-halved"></i> ثبت سفارش</span><span><i class="fa-solid fa-bolt"></i> سفارش سریع</span><span><i class="fa-solid fa-heart"></i> علاقه‌مندی‌ها</span>{% endblock %}
+    </div>
+  </aside>
+  <main class="auth-card">
+    {% block back %}<a href="{% url 'index' %}" class="back-home"><i class="fa-solid fa-arrow-right"></i> بازگشت به فروشگاه</a>{% endblock %}
+    <div class="auth-icon" aria-hidden="true">{% block icon %}<i class="fa-regular fa-user"></i>{% endblock %}</div>
+    <h2>{% block heading %}{% endblock %}</h2>
+    <p class="auth-muted">{% block subheading %}{% endblock %}</p>
+    {% if messages %}<div class="auth-messages" role="status" aria-live="polite">{% for message in messages %}<div class="auth-message{% if message.tags == 'error' %} danger{% endif %}">{{ message }}</div>{% endfor %}</div>{% endif %}
+    {% block content %}{% endblock %}
+    {% block footer %}{% endblock %}
+  </main>
+</div>
+<script src="{% static 'js/auth.js' %}" defer></script>
+<script src="{% static 'js/nova-fx.js' %}" defer></script>
+</body>
+</html>

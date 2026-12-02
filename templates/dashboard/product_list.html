@@ -1,0 +1,76 @@
+{% extends 'dashboard/ops_base.html' %}
+{% load humanize %}
+{% block top_actions %}<a href="{% url 'website:ops_product_add' %}" class="ops-btn"><i class="fa-solid fa-plus"></i> افزودن محصول</a>{% endblock %} {% block ops_content %}
+<div class="container page-shell admin-page">
+  <div class="ops-section-title">
+    <div>
+      <h2>
+        کاتالوگ محصولات
+      </h2>
+      <p class="sub">
+        مدیریت قیمت، تصویر، وضعیت نمایش و اطلاعات کالا
+      </p>
+    </div>
+  </div>
+  <div class="ops-table-wrap">
+    <table class="ops-table">
+      <thead>
+        <tr>
+          <th>
+            محصول
+          </th>
+          <th>
+            دسته
+          </th>
+          <th>
+            قیمت
+          </th>
+          <th>
+            وضعیت
+          </th>
+          <th>
+            عملیات
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for product in products %}
+          <tr>
+            <td>
+              <div class="admin-product">
+                {% if product.display_image_url %}<img src="{{ product.display_image_url }}" alt="{{ product.name }}">{% else %}<span class="ops-inbox-avatar"><i class="fa-solid fa-shoe-prints"></i></span>{% endif %}
+                <div>
+                  <b>{{ product.name }}</b><small>{{ product.sku|default:"بدون کد" }}</small>
+                </div>
+              </div>
+            </td>
+            <td>
+              {% for c in product.category.all|slice:":1" %}{{ c.name }}{% endfor %}
+            </td>
+            <td>
+              {{ product.price|fa_intcomma }} تومان
+            </td>
+            <td>
+              <span class="status-pill {% if product.is_active %}ok{% else %}off{% endif %}">{% if product.is_active %}فعال{% else %}غیرفعال{% endif %}</span>
+            </td>
+            <td>
+              <div class="ops-actions">
+                <a href="{% url 'website:ops_product_edit' pid=product.id %}"><i class="fa-solid fa-pen"></i> ویرایش</a>
+                <form method="post" action="{% url 'website:ops_product_delete' pid=product.id %}" onsubmit="return confirm('آیا از حذف این محصول مطمئن هستید؟')">
+                  {% csrf_token %}<button class="danger" type="submit"><i class="fa-regular fa-trash-can"></i> حذف</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="5" class="table-empty">
+              محصولی وجود ندارد.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
